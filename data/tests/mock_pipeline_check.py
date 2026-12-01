@@ -4,7 +4,7 @@ It replaces common.Client.get with a function that serves synthetic Polymarket a
 Kalshi responses shaped like the real ones, then runs pull -> build -> split ->
 data card -> validate in a temporary folder. Use it after you change any script.
 
-Usage:  python tests/test_pipeline_mock.py
+Usage:  python tests/mock_pipeline_check.py
 """
 from __future__ import annotations
 

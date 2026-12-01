@@ -26,7 +26,7 @@ python run_all.py --skip-pull     # rebuilds the 300-market markets.csv, split.c
 | `splits/` | `markets_dev.csv` and `markets_test.csv` for convenience |
 | `manual/exclude_markets.csv` | questions removed by hand review, with reasons |
 | `docs/` | API access record, report draft for the Data section, contributions log |
-| `tests/test_pipeline_mock.py` | end-to-end test against a fake API |
+| `tests/mock_pipeline_check.py` | end-to-end test against a fake API |
 
 Hand-made decisions live in `manual/`: `exclude_markets.csv` (vague questions),
 `duplicate_decisions.csv` (cross-platform duplicates), `split_anchor.csv` (the first published split; existing dev/test labels never change).
