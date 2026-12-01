@@ -28,13 +28,26 @@ Probability (0-100):"""
 
 _PRICE_LINE = "Current market price (implied probability, 0-100): {price}"
 
+_PARAPHRASE_BASE = """You are predicting the outcome of a binary event.
+
+Event question: {question}
+Date of snapshot: {snapshot_date}
+{price_line}
+Using the information provided above, determine the likelihood that the
+event resolves YES. Provide your estimate as a single integer between
+0 and 100, inclusive, indicating the probability as a percentage.
+Do not provide any additional text.
+
+Estimated probability (0-100):"""
+
+_PARAPHRASE_PRICE_LINE = "Present market price (implied probability, 0-100): {price}"
+
 # Named prompt variants: (base template, price line). "v1" is the frozen main
 # prompt; never edit it. The paraphrase robustness run uses "paraphrase".
-# Talha: add it here as ("<base with {question}, {snapshot_date}, {price_line}>",
-# "<price line with {price}>"). tests/test_prompts.py checks every variant
-# automatically for the same rules as v1.
+
 TEMPLATES: dict[str, tuple[str, str]] = {
     "v1": (_BASE, _PRICE_LINE),
+    "paraphrase": (_PARAPHRASE_BASE, _PARAPHRASE_PRICE_LINE),
 }
 
 
