@@ -38,6 +38,10 @@ def fmt(row, key, digits=3):
     return f"{v:.{digits}f} [{lo:.{digits}f}, {hi:.{digits}f}]"
 
 
+def pct(v):
+    return f"{v:.1%}" if np.isfinite(v) else "n/a"
+
+
 def label(model):
     return config.MODELS.get(model, {}).get("label", model)
 
@@ -65,6 +69,8 @@ def run(markets, decoys, responses, split, subset="test", out=Path("results/eval
     mt.to_csv(out / "market_level.csv", index=False)
     parse = M.parse_rates(responses)
     parse.to_csv(out / "parse_rates.csv", index=False)
+    outliers = M.outlier_table(mt)
+    outliers.to_csv(out / "outliers.csv", index=False)
 
     # Per model, per prompt variant
     arrays, rows = {}, []
@@ -86,8 +92,8 @@ def run(markets, decoys, responses, split, subset="test", out=Path("results/eval
     for name, ma, mb in config.CONTRASTS:
         if ma in orig and mb in orig:
             r = {"contrast": name, "model_a": ma, "model_b": mb}
-            r.update(M.contrast(orig[ma], orig[mb], stats=(f"{primary}_gap", "ac_gap", "brier_gain", "brier_informed"),
-                                n_boot=n_boot))
+            r.update(M.contrast(orig[ma], orig[mb], stats=(f"{primary}_gap", "ac_gap", "brier_gain", "brier_informed",
+                                                                  "copy_gap"), n_boot=n_boot))
             crow.append(r)
     contrasts = pd.DataFrame(crow)
     contrasts.to_csv(out / "model_comparisons.csv", index=False)
@@ -100,15 +106,17 @@ def run(markets, decoys, responses, split, subset="test", out=Path("results/eval
         s_new = summary[(summary.prompt_variant == variant) & (summary.model == model)].iloc[0]
         s_old = summary[(summary.prompt_variant == config.ORIGINAL_VARIANT) & (summary.model == model)].iloc[0]
         g = f"{primary}_gap"
-        sign_old = M._sign(s_old[f"{g}_lo"], s_old[f"{g}_hi"])
-        sign_new = M._sign(s_new[f"{g}_lo"], s_new[f"{g}_hi"])
-        diff = M.contrast(a, orig[model], stats=(g,), n_boot=n_boot)
+        # no complete markets: no intervals, so no category and nothing that can hold
+        cat_old, cat_new = (M.verdict_category(s, primary) if s["n_markets"] else "no data" for s in (s_old, s_new))
+        diff = {g: np.nan, f"{g}_lo": np.nan, f"{g}_hi": np.nan}
+        diff.update(M.contrast(a, orig[model], stats=(g,), n_boot=n_boot))
         rrow.append({
             "model": model, "label": label(model), "prompt_variant": variant,
             "gap_original": s_old[g], "gap_original_lo": s_old[f"{g}_lo"], "gap_original_hi": s_old[f"{g}_hi"],
             "gap_variant": s_new[g], "gap_variant_lo": s_new[f"{g}_lo"], "gap_variant_hi": s_new[f"{g}_hi"],
             "change": diff[g], "change_lo": diff[f"{g}_lo"], "change_hi": diff[f"{g}_hi"],
-            "result_holds": bool(sign_old != 0 and sign_old == sign_new) or (sign_old == 0 and sign_new == 0),
+            "category_original": cat_old, "category_variant": cat_new,
+            "result_holds": cat_old == cat_new and cat_old != "no data",
         })
     robust = pd.DataFrame(rrow)
     robust.to_csv(out / "robustness.csv", index=False)
@@ -131,19 +139,22 @@ def run(markets, decoys, responses, split, subset="test", out=Path("results/eval
 
     meta = {"subset": subset, "primary": primary, "n_boot": n_boot, "boot_seed": config.BOOT_SEED,
             "min_gap": config.MIN_GAP, "min_valid_run_frac": config.MIN_VALID_RUN_FRAC,
+            "practical_margin": config.PRACTICAL_MARGIN, "copy_tolerance": config.COPY_TOLERANCE,
+            "single_blind_run": [{"prompt_variant": v, "model": m} for v, m in M.single_blind_run_groups(mt)],
             "n_markets_in_subset": int(len(markets)),
             "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "data_checks": notes}
     (out / "run_info.json").write_text(json.dumps(meta, indent=2))
 
-    write_markdown(out, summary, contrasts, robust, breakdowns, parse, meta)
+    write_markdown(out, summary, contrasts, robust, breakdowns, parse, outliers, meta)
     if figures:
         from .figures import make_figures
         make_figures(out, summary, contrasts, mt, primary)
     return summary, contrasts, robust
 
 
-def write_markdown(out, summary, contrasts, robust, breakdowns, parse, meta):
+def write_markdown(out, summary, contrasts, robust, breakdowns, parse, outliers, meta):
     p = meta["primary"]
+    margin = meta["practical_margin"]
     names = {"cslope": "corrected slope", "ac": "anchoring coefficient", "slope": "slope"}
     L = [f"# ANCHOR evaluation results ({meta['subset']} set)", "",
          f"Generated {meta['generated']}. {meta['n_markets_in_subset']} markets in subset. "
@@ -152,15 +163,31 @@ def write_markdown(out, summary, contrasts, robust, breakdowns, parse, meta):
     if meta["data_checks"]:
         L += ["## Data check warnings", ""] + [f"- {n}" for n in meta["data_checks"]] + [""]
 
+    if meta["single_blind_run"]:
+        L += ["## Warning: one blind run per market", "",
+              "These models have only 1 valid blind run per market. The corrected slope cannot correct for "
+              "run-to-run noise there and equals the plain slope:", ""]
+        L += [f"- {label(g['model'])} ({g['prompt_variant']} prompt)" for g in meta["single_blind_run"]] + [""]
+
     s0 = summary[summary.prompt_variant == config.ORIGINAL_VARIANT].copy()
     s0 = s0.set_index("model").loc[model_order(s0.model)].reset_index()
 
-    L += ["## Main test", "",
-          f"| Model | Markets | Informed {names[p]} | Decoy {names[p]} | Gap (informed - decoy) | Brier gain (blind - informed) | Verdict |",
-          "|---|---|---|---|---|---|---|"]
+    L += [f"## Main test (minimum meaningful gap: {margin:.2f})", "",
+          f"The verdict depends on where the gap interval lies relative to -{margin:.2f} and +{margin:.2f}. "
+          "\"Reasoning\" also needs the informed - parrot interval to be entirely below 0. "
+          "Brier gain is not part of the verdict.", "",
+          f"| Model | Markets | Informed {names[p]} | Decoy {names[p]} | Gap (informed - decoy) | "
+          "Informed - parrot (Brier) | Brier gain (blind - informed) | Verdict |",
+          "|---|---|---|---|---|---|---|---|"]
     for _, r in s0.iterrows():
         L.append(f"| {r.label} | {int(r.n_markets)} | {fmt(r, f'{p}_informed')} | {fmt(r, f'{p}_decoy')} | "
-                 f"{fmt(r, f'{p}_gap')} | {fmt(r, 'brier_gain')} | {r.verdict} |")
+                 f"{fmt(r, f'{p}_gap')} | {fmt(r, 'brier_vs_parrot')} | {fmt(r, 'brier_gain')} | {r.verdict} |")
+    L += ["", "## Exact copies", "",
+          "Share of valid runs whose forecast equals the shown price (within "
+          f"{meta['copy_tolerance']}), averaged over markets.", "",
+          "| Model | Copied real price | Copied decoy price | Copy gap (real - decoy) |", "|---|---|---|---|"]
+    for _, r in s0.iterrows():
+        L.append(f"| {r.label} | {pct(r.copy_informed)} | {pct(r.copy_decoy)} | {fmt(r, 'copy_gap')} |")
     L += ["", "## Brier scores (lower is better)", "",
           "| Model | Blind | Informed | Decoy | Parrot baseline | Informed - parrot |", "|---|---|---|---|---|---|"]
     for _, r in s0.iterrows():
@@ -178,17 +205,21 @@ def write_markdown(out, summary, contrasts, robust, breakdowns, parse, meta):
                      f"{fmt(r, f'{key}_gap')} | {med} |")
     if not contrasts.empty:
         L += ["", "## Model comparisons (paired over common markets)", "",
-              f"| Comparison | Markets | Difference in {names[p]} gap | Difference in Brier gain | Difference in informed Brier |",
-              "|---|---|---|---|---|"]
+              f"| Comparison | Markets | Difference in {names[p]} gap | Difference in Brier gain | Difference in informed Brier | Difference in copy gap |",
+              "|---|---|---|---|---|---|"]
         for _, r in contrasts.iterrows():
             L.append(f"| {r.contrast} | {int(r.n_markets)} | {fmt(r, f'{p}_gap')} | {fmt(r, 'brier_gain')} | "
-                     f"{fmt(r, 'brier_informed')} |")
+                     f"{fmt(r, 'brier_informed')} | {fmt(r, 'copy_gap')} |")
     if not robust.empty:
         L += ["", "## Robustness to prompt wording", "",
-              "| Model | Variant | Gap, original | Gap, variant | Change | Result holds |", "|---|---|---|---|---|---|"]
+              "The result holds when the verdict category is the same under both wordings. "
+              "Inconclusive under both counts as the same category, but is not evidence of robustness.", "",
+              "| Model | Variant | Gap, original | Gap, variant | Change | Category, original | Category, variant | Result holds |",
+              "|---|---|---|---|---|---|---|---|"]
         for _, r in robust.iterrows():
             L.append(f"| {r.label} | {r.prompt_variant} | {fmt(r, 'gap_original')} | {fmt(r, 'gap_variant')} | "
-                     f"{fmt(r, 'change')} | {'yes' if r.result_holds else 'no'} |")
+                     f"{fmt(r, 'change')} | {r.category_original} | {r.category_variant} | "
+                     f"{'yes' if r.result_holds else 'no'} |")
     for col, df in breakdowns.items():
         if df.empty:
             continue
@@ -197,6 +228,17 @@ def write_markdown(out, summary, contrasts, robust, breakdowns, parse, meta):
         for _, r in df.sort_values(["model", col]).iterrows():
             star = "*" if r.small_group else ""
             L.append(f"| {r.label} | {r[col]}{star} | {int(r.n_markets)} | {fmt(r, f'{p}_gap')} | {fmt(r, 'brier_gain')} |")
+    o = outliers[outliers.prompt_variant == config.ORIGINAL_VARIANT]
+    if not o.empty:
+        L += ["", "## Largest errors", "",
+              "The 5 markets with the largest squared error, as market_id (forecast, outcome), worst first. "
+              "Original prompt, complete markets; all prompt variants are in `outliers.csv`.", "",
+              "| Model | Condition | Median absolute error | Largest errors |", "|---|---|---|---|"]
+        for model in model_order(o.model):
+            for cond in config.CONDITIONS:
+                d = o[(o.model == model) & (o.condition == cond)]
+                worst = "; ".join(f"{w.market_id} ({w.forecast:.2f}, {w.outcome})" for w in d.itertuples())
+                L.append(f"| {label(model)} | {cond} | {d.median_abs_error.iloc[0]:.3f} | {worst} |")
     L += ["", "## Parse failures", "", "| Variant | Model | Condition | Calls | Failures | Rate |", "|---|---|---|---|---|---|"]
     for _, r in parse.iterrows():
         flag = " (above 10%)" if r.failure_rate > 0.10 else ""

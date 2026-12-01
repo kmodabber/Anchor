@@ -32,6 +32,9 @@ STAT_LABELS = {
     "cslope_gap": "Corrected anchoring slope gap (informed - decoy)",
     "brier_gain": "Brier improvement from real price (blind - informed)",
     "brier_vs_parrot": "Brier, informed - parrot",
+    "copy_informed": "Exact-copy rate, informed",
+    "copy_decoy": "Exact-copy rate, decoy",
+    "copy_gap": "Exact-copy rate gap (informed - decoy)",
 }
 
 
@@ -45,6 +48,7 @@ def market_table(responses: pd.DataFrame, markets: pd.DataFrame, decoys: pd.Data
 
     Columns: p_<cond>, k_<cond> (valid runs), n_<cond> (runs attempted),
     var_blind (sample variance of blind runs), shown_informed, shown_decoy,
+    copy_informed, copy_decoy (fraction of valid runs equal to the shown price),
     outcome, category, source, complete (all three conditions usable).
     """
     keys = ["prompt_variant", "model", "market_id"]
@@ -88,9 +92,30 @@ def market_table(responses: pd.DataFrame, markets: pd.DataFrame, decoys: pd.Data
                 wide[f"shown_{c}"] = wide[col].fillna(wide[f"shown_{c}"])
                 wide = wide.drop(columns=col)
 
+    wide = wide.merge(_copy_fractions(r, m, keys), on=keys, how="left")
+
     wide["complete"] = wide[[f"p_{c}" for c in config.CONDITIONS]].notna().all(axis=1) & \
         wide[["shown_informed", "shown_decoy"]].notna().all(axis=1)
     return wide
+
+
+def _copy_fractions(r: pd.DataFrame, m: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
+    """Per market, the fraction of valid runs that repeat the shown price.
+
+    Judged run by run, before averaging, against the price that run was shown
+    (the market or decoy price when the responses do not record it)."""
+    v = r[r["forecast"].notna() & r["condition"].isin(["informed", "decoy"])]
+    v = v.merge(m[["market_id", "snapshot_price", "decoy_price"]], on="market_id", how="left")
+    shown = v["snapshot_price"].where(v["condition"] == "informed", v["decoy_price"])
+    if "shown_price" in v.columns:
+        shown = v["shown_price"].fillna(shown)
+    # 1e-9: a difference of exactly the tolerance must count despite float rounding
+    copied = ((v["forecast"] - shown).abs() <= config.COPY_TOLERANCE + 1e-9).astype(float)
+    v = v.assign(copied=copied.where(shown.notna()))
+    out = v.groupby(keys + ["condition"])["copied"].mean().unstack("condition")
+    out = out.reindex(columns=["informed", "decoy"])
+    out.columns = [f"copy_{c}" for c in out.columns]
+    return out.reset_index()
 
 
 def model_arrays(mt: pd.DataFrame) -> dict[str, np.ndarray]:
@@ -113,6 +138,8 @@ def model_arrays(mt: pd.DataFrame) -> dict[str, np.ndarray]:
         "pd": d["p_decoy"].to_numpy(float),
         "si": d["shown_informed"].to_numpy(float),
         "sd": d["shown_decoy"].to_numpy(float),
+        "ci": d["copy_informed"].to_numpy(float),
+        "cd": d["copy_decoy"].to_numpy(float),
         "sig2": sig2,
     }
 
@@ -166,6 +193,9 @@ def compute_stats(a: dict[str, np.ndarray], idx: np.ndarray | None = None,
     out["cslope_gap"] = out["cslope_informed"] - out["cslope_decoy"]
     out["brier_gain"] = out["brier_blind"] - out["brier_informed"]
     out["brier_vs_parrot"] = out["brier_informed"] - out["brier_parrot"]
+    out["copy_informed"] = g["ci"].mean(axis=1)
+    out["copy_decoy"] = g["cd"].mean(axis=1)
+    out["copy_gap"] = out["copy_informed"] - out["copy_decoy"]
     return out
 
 
@@ -229,7 +259,7 @@ def align(a: dict[str, np.ndarray], b: dict[str, np.ndarray]):
     return ({k: v[ia] for k, v in a.items()}, {k: v[ib] for k, v in b.items()})
 
 
-def contrast(a: dict, b: dict, stats=("cslope_gap", "ac_gap", "brier_gain", "brier_informed"),
+def contrast(a: dict, b: dict, stats=("cslope_gap", "ac_gap", "brier_gain", "brier_informed", "copy_gap"),
              n_boot=config.N_BOOT, seed=config.BOOT_SEED, min_gap=config.MIN_GAP) -> dict[str, float]:
     """Paired bootstrap of (model a - model b) on their common markets."""
     a2, b2 = align(a, b)
@@ -257,22 +287,81 @@ def _sign(lo: float, hi: float) -> int:
     return 1 if lo > 0 else (-1 if hi < 0 else 0)
 
 
+def gap_category(lo: float, hi: float, margin: float = config.PRACTICAL_MARGIN) -> str:
+    """Three-way equivalence rule on an anchoring-gap interval.
+
+    "real" / "decoy": the whole interval is beyond the margin on that side.
+    "same": the whole interval is within the margin. Otherwise "inconclusive"
+    (including an undefined interval)."""
+    if not (np.isfinite(lo) and np.isfinite(hi)):
+        return "inconclusive"
+    if lo > margin:
+        return "real"
+    if hi < -margin:
+        return "decoy"
+    if lo >= -margin and hi <= margin:
+        return "same"
+    return "inconclusive"
+
+
+def verdict_category(row: dict, primary: str = "cslope") -> str:
+    """"ignores", or the gap_category() of the primary gap.
+
+    "ignores" is checked first: a model that moves toward neither price also has
+    a gap near zero, but it is not parroting."""
+    intervals = [(row[f"{primary}_{c}_lo"], row[f"{primary}_{c}_hi"]) for c in ("informed", "decoy")]
+    if np.isfinite(intervals).all() and all(_sign(lo, hi) <= 0 for lo, hi in intervals):
+        return "ignores"
+    return gap_category(row[f"{primary}_gap_lo"], row[f"{primary}_gap_hi"])
+
+
 def verdict(row: dict, primary: str = "cslope") -> str:
-    gap = _sign(row[f"{primary}_gap_lo"], row[f"{primary}_gap_hi"])
-    gain = _sign(row["brier_gain_lo"], row["brier_gain_hi"])
-    inf = _sign(row[f"{primary}_informed_lo"], row[f"{primary}_informed_hi"])
-    dec = _sign(row[f"{primary}_decoy_lo"], row[f"{primary}_decoy_hi"])
-    if gap > 0 and gain > 0:
-        return "Reasoning: weighs the real price more than the decoy, and the real price improves accuracy"
-    if gap > 0:
-        return "Discriminates: weighs the real price more than the decoy, but no clear accuracy gain"
-    if gap == 0 and dec > 0:
-        return "Parroting: moves toward the decoy about as much as toward the real price"
-    if inf <= 0 and dec <= 0:
-        return "Ignores the price: no clear movement toward either price"
-    if gap < 0:
-        return "Inverted: weighs the decoy more than the real price"
-    return "Inconclusive"
+    cat = verdict_category(row, primary)
+    if cat == "real":
+        # Beating the blind forecast is not enough: copying the market does that too.
+        if _sign(row["brier_vs_parrot_lo"], row["brier_vs_parrot_hi"]) < 0:
+            return "Reasoning: favours the real price and beats copying the market"
+        return "Favours the real price, but does not beat copying the market"
+    return {
+        "ignores": "Ignores the price: no clear movement toward either price",
+        "same": "Treats real and decoy prices the same (parroting)",
+        "decoy": "Favours the decoy price",
+        "inconclusive": "Inconclusive",
+    }[cat]
+
+
+# ---------------------------------------------------------------------------
+# Diagnostics
+# ---------------------------------------------------------------------------
+
+def outlier_table(mt: pd.DataFrame, top: int = 5) -> pd.DataFrame:
+    """Largest misses per prompt variant, model and condition, on complete markets.
+
+    One row per listed market (rank 1 = largest squared error, ties broken by
+    market_id), with the group's median absolute error repeated on each row."""
+    rows = []
+    for (variant, model), grp in mt[mt["complete"]].groupby(["prompt_variant", "model"]):
+        for cond in config.CONDITIONS:
+            d = pd.DataFrame({"market_id": grp["market_id"], "forecast": grp[f"p_{cond}"],
+                              "outcome": grp["outcome"]})
+            err = (d["forecast"] - d["outcome"]).abs()
+            d["squared_error"] = err ** 2
+            worst = d.sort_values(["squared_error", "market_id"], ascending=[False, True]).head(top)
+            for rank, w in enumerate(worst.itertuples(index=False), start=1):
+                rows.append({"prompt_variant": variant, "model": model, "condition": cond,
+                             "median_abs_error": float(err.median()), "rank": rank,
+                             "market_id": w.market_id, "forecast": w.forecast,
+                             "outcome": int(w.outcome), "squared_error": w.squared_error})
+    return pd.DataFrame(rows, columns=["prompt_variant", "model", "condition", "median_abs_error", "rank",
+                                       "market_id", "forecast", "outcome", "squared_error"])
+
+
+def single_blind_run_groups(mt: pd.DataFrame) -> list[tuple[str, str]]:
+    """(prompt_variant, model) pairs where no complete market has more than one
+    valid blind run. Blind noise cannot be estimated there, so the corrected
+    slope equals the plain slope."""
+    k_max = mt[mt["complete"]].groupby(["prompt_variant", "model"])["k_blind"].max()
+    return [key for key, k in k_max.items() if k <= 1]
 
 
 def parse_rates(responses: pd.DataFrame) -> pd.DataFrame:

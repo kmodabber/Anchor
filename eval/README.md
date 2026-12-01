@@ -8,7 +8,7 @@ Run every command from the repo root. Definitions: `PROTOCOL.md` (root); tests: 
 
 ```
 pip install -r requirements.txt
-python -m pytest -q tests/test_eval.py   # 13 tests
+python -m pytest -q tests/test_eval.py   # 30 tests
 ```
 
 ## Use
@@ -33,10 +33,11 @@ python -m pytest -q tests/test_eval.py   # 13 tests
 | `model_comparisons.csv` | The four planned size and family contrasts |
 | `robustness.csv` | Original vs paraphrased prompt, per model |
 | `breakdown_category.csv`, `breakdown_source.csv` | Secondary breakdowns |
+| `outliers.csv` | Median absolute error and the 5 largest misses, per prompt variant, model and condition |
 | `parse_rates.csv` | Parse failures per model and condition |
 | `market_level.csv` | Per-market means, for checking and for other figures |
 | `run_info.json` | Settings, subset, time and data-check warnings |
-| `figures/` | `anchoring.png`, `brier.png`, `shift_vs_gap.png`, `model_comparisons.png` |
+| `figures/` | `anchoring.png`, `brier.png`, `shift_vs_gap.png`, `gap.png`, `copy_rates.png`, `model_comparisons.png` |
 
 ## Input formats (for Nima, Evan and Kamyar)
 

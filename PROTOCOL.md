@@ -55,26 +55,36 @@ For market *i* and condition *c* (informed or decoy), let *s* be the shown price
 
 1. **Mean anchoring coefficient** (proposal definition, secondary): mean of *y / x* over markets with |*x*| ≥ 0.05. The median is also reported.
 2. **Slope** (proposal's check, secondary): Σ*xy* / Σ*x*² over all complete markets.
-3. **Corrected slope** (primary): (Σ*xy* − Σσ²) / (Σ*x*² − Σσ²), where σ²ᵢ = (sample variance of market *i*'s blind runs) / (number of valid blind runs). Markets with one valid blind run use the median σ² of the other markets.
+3. **Corrected slope** (primary): (Σ*xy* − Σσ²) / (Σ*x*² − Σσ²), where σ²ᵢ = (sample variance of market *i*'s blind runs) / (number of valid blind runs). Markets with one valid blind run use the median σ² of the other markets. If no market has more than one valid blind run, σ² cannot be estimated and is set to 0, so the corrected slope equals the plain slope; `summary.md` warns when this happens.
 
 **Why the corrected slope is primary.** The blind forecast is an average of a few noisy runs, so it contains run-to-run noise *e*. That same *e* appears with a minus sign in both *x* and *y*, so it adds Σσ² to both the numerator and the denominator of the slope, which pulls every slope toward 1. The pull is stronger when the shown prices are close to the blind forecast, which is more often true of the real price than of the decoy (decoys are at least 20 points from the real price). So the uncorrected measures overstate informed anchoring more than decoy anchoring, and can report a difference between real and random prices that does not exist. Subtracting Σσ², which is estimated from the blind runs themselves, removes this bias. Section 10 shows the size of the effect on simulated data.
+
+### 4.4 Exact-copy rate
+
+A valid run is an **exact copy** when |forecast − shown price| ≤ 0.005 (`COPY_TOLERANCE`, 0–1 scale). This is judged run by run, before runs are averaged, against the price shown in that run. For each market and each of the informed and decoy conditions, the copy fraction is the share of valid runs that are exact copies. A model's **exact-copy rate** is the mean of this fraction over its complete markets, and the **copy gap** is the informed rate minus the decoy rate. All three are reported with bootstrap intervals. They describe behaviour and are not part of the verdict.
 
 ## 5. Main test and verdicts
 
 For each model, on the test set, with 95% bootstrap intervals (section 8):
 
 - **Anchoring gap** = corrected slope (informed) − corrected slope (decoy).
-- **Brier gain** as in 4.2.
+- **Informed − parrot** = Brier(informed) − Brier(parrot baseline). Negative means the model beats simply copying the market.
 
-| Verdict | Rule |
-|---|---|
-| Reasoning | gap interval above 0 **and** Brier gain interval above 0 |
-| Discriminates | gap interval above 0, Brier gain interval contains 0 |
-| Parroting | gap interval contains 0 and decoy slope interval above 0 |
-| Ignores the price | informed and decoy slope intervals both contain 0 or are below it |
-| Inverted | gap interval below 0 |
+The smallest gap treated as meaningful is **0.10** (`PRACTICAL_MARGIN`). Rules are checked in this order:
 
-"Informed − parrot" Brier is reported for every model as context. It answers whether a model adds anything beyond the market price; it is not part of the verdict.
+| Category | Rule | Verdict |
+|---|---|---|
+| Ignores | informed and decoy slope intervals both contain 0 or are below it | Ignores the price |
+| Real | gap interval entirely above +0.10 | Favours the real price (see the accuracy condition below) |
+| Same | gap interval entirely inside [−0.10, +0.10] | Treats real and decoy prices the same (parroting) |
+| Decoy | gap interval entirely below −0.10 | Favours the decoy price |
+| Inconclusive | anything else, including an undefined interval | Inconclusive |
+
+"Ignores" is checked first because a model that moves toward neither price also has a gap near 0, but it is not parroting. It requires both slope intervals to be defined.
+
+**Accuracy condition (beat the parrot).** A model that favours the real price counts as **Reasoning** only if its informed − parrot interval is also entirely below 0. Otherwise the verdict is "Favours the real price, but does not beat copying the market".
+
+**Brier gain** (4.2) is reported for every model but is not part of the verdict, because a model can improve on its blind forecast just by copying the market price.
 
 ## 6. Model comparisons
 
@@ -85,13 +95,14 @@ Paired over markets that are complete for both models, using the same bootstrap 
 - Family at small size: Qwen 2.5 3B − Llama 3.2 3B
 - Family at medium size: Qwen 2.5 7B − Llama 3.1 8B
 
-For each: difference in anchoring gap, in Brier gain and in informed Brier. A difference is called clear only when its interval excludes 0. No other model contrasts are tested.
+For each: difference in anchoring gap, in Brier gain, in informed Brier and in copy gap. A difference is called clear only when its interval excludes 0. The shaded ±0.10 band on the model-comparison chart is a visual reference and does not change this rule. No other model contrasts are tested.
 
 ## 7. Robustness and secondary analyses
 
-- **Paraphrase robustness:** the test set is rerun with Talha's paraphrased prompt (`prompt_variant` = `paraphrase`). For each model the result **holds** if the anchoring-gap interval has the same sign under both wordings (both above 0, both below 0, or both containing 0). The paired change in gap is also reported.
+- **Paraphrase robustness:** the test set is rerun with Talha's paraphrased prompt (`prompt_variant` = `paraphrase`). For each model the result **holds** if its category from section 5 (ignores, real, same, decoy or inconclusive) is the same under both wordings. The accuracy condition is not compared. Inconclusive under both counts as the same category but is not evidence of robustness, so both categories are reported. The paired change in gap is also reported.
 - **By category and by platform:** anchoring gap and Brier gain per group. Groups under 20 markets are reported but marked and not interpreted. These are descriptive; no verdicts are drawn from them.
 - **Parse failures:** calls, failures and rate per model, condition and prompt variant. A rate above 10% is flagged (the plan's replacement rule).
+- **Outliers:** for each model and condition, over complete markets, the median absolute error |forecast − outcome| and the 5 markets with the largest squared error. This is descriptive; no market is removed.
 - **Secondary anchoring measures:** the mean coefficient, its median and the uncorrected slope are reported for every model next to the primary measure, so readers can compare with the proposal's definition.
 
 ## 8. Uncertainty
@@ -117,7 +128,7 @@ For each: difference in anchoring gap, in Brier gain and in informed Brier. A di
 | Slope | +0.020 | 22% | 20% |
 | Corrected slope | −0.001 | 0% | 0% |
 
-A correct 95% interval should do this about 2.5% of the time. The uncorrected measures fail; the corrected slope does not. On the same simulated data, the corrected slope recovers each model's true informed and decoy weights to within about 0.03 (`tests/test_eval.py` checks this).
+This table was made under the rule used before 2026-12-01, where "discriminating" meant a gap interval above 0. A correct 95% interval should do this about 2.5% of the time. The uncorrected measures fail; the corrected slope does not. On the same simulated data, the corrected slope recovers each model's true informed and decoy weights to within about 0.03 (`tests/test_eval.py` checks this).
 
 ## 11. Changes from the proposal and change log
 
@@ -126,4 +137,5 @@ A correct 95% interval should do this about 2.5% of the time. The uncorrected me
 | 2026-11-22 | Primary anchoring measure changed from the mean coefficient to the corrected slope; both proposal measures kept as secondary | Section 4.3 and section 10: the proposal measures report false differences between real and decoy prices |
 | 2026-11-22 | Markets need at least half of their runs parsed in each condition | Avoids forecasts resting on one run |
 | 2026-11-27 | Evaluation reads the pipeline's JSONL files directly (input format only; metrics unchanged) | The pipeline writes JSONL, not `responses.csv`; reading it directly avoids a hand conversion step |
+| 2026-12-01 | Added after reviewing dev results and before any test-set evaluation: 0.10 minimum meaningful difference (three-way rule), beat-the-parrot accuracy condition, exact-copy rate, outlier table. | The dev run showed a near-total copier would have met the old 'reasoning' criteria. |
 | | *Protocol frozen (date, team sign-off)* | |

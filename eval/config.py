@@ -14,6 +14,13 @@ PRIMARY = "cslope"
 # Anchoring coefficient exclusion: drop a market when |shown - p_blind| < this.
 MIN_GAP = 0.05
 
+# Minimum meaningful anchoring gap (informed - decoy). The verdict asks whether the
+# gap's interval lies above, inside or below +/- this margin (PROTOCOL.md section 5).
+PRACTICAL_MARGIN = 0.10
+
+# A forecast is an exact copy when |forecast - shown price| <= this (0-1 scale).
+COPY_TOLERANCE = 0.005
+
 # A market's forecast for one model/condition is kept only if at least this
 # fraction of its runs parsed (e.g. 3 of 5).
 MIN_VALID_RUN_FRAC = 0.5

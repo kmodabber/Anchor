@@ -18,6 +18,7 @@ GRID = "#e4e3df"
 INFORMED = "#2a78d6"   # categorical slot 1 (blue)
 DECOY = "#eb6834"      # categorical slot 2 (orange)
 NEUTRAL = "#8a8984"    # blind / reference marks
+BAND = "#ecebe8"       # light grey: gaps too small to be meaningful
 NAMES = {"cslope": "Corrected anchoring slope", "ac": "Mean anchoring coefficient", "slope": "Anchoring slope"}
 
 plt.rcParams.update({
@@ -38,6 +39,13 @@ def _interval(ax, y, v, lo, hi, color, marker="o", label=None):
     if np.isfinite(lo) and np.isfinite(hi):
         ax.plot([lo, hi], [y, y], color=color, lw=2, solid_capstyle="round", zorder=2)
     ax.plot([v], [y], marker=marker, ms=8, color=color, mec=SURFACE, mew=2, ls="none", label=label, zorder=3)
+
+
+def _margin_band(ax, y_text):
+    """Shade the +/- PRACTICAL_MARGIN band and label it "same"."""
+    m = config.PRACTICAL_MARGIN
+    ax.axvspan(-m, m, color=BAND, lw=0, zorder=0)
+    ax.text(-m / 2, y_text, "same", color=INK2, fontsize=8, ha="center", va="bottom")
 
 
 def anchoring_plot(summary, primary, path):
@@ -120,10 +128,52 @@ def shift_plot(mt, summary, path):
     plt.close(fig)
 
 
+def gap_plot(summary, primary, path):
+    df = _order(summary[summary.prompt_variant == config.ORIGINAL_VARIANT])
+    fig, ax = plt.subplots(figsize=(6.4, 0.6 * len(df) + 1.3))
+    _margin_band(ax, len(df) - 0.5)
+    for i, r in enumerate(df.itertuples()):
+        _interval(ax, len(df) - 1 - i, getattr(r, f"{primary}_gap"), getattr(r, f"{primary}_gap_lo"),
+                  getattr(r, f"{primary}_gap_hi"), INFORMED)
+    ax.axvline(0, color=INK2, lw=1, zorder=1)
+    ax.set_yticks(range(len(df)), df.label[::-1])
+    ax.set_xlabel(f"{NAMES[primary]}: informed minus decoy (positive = favours the real price)")
+    ax.set_title("Does each model treat real and random prices differently?", loc="left")
+    ax.grid(axis="y", visible=False)
+    ax.set_ylim(-0.6, len(df) - 0.1)
+    fig.tight_layout()
+    fig.savefig(path, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
+def copy_plot(summary, path):
+    df = _order(summary[summary.prompt_variant == config.ORIGINAL_VARIANT])
+    fig, ax = plt.subplots(figsize=(6.4, 0.6 * len(df) + 1.3))
+    y = np.arange(len(df))[::-1]
+    for off, key, col, nm in ((0.17, "copy_informed", INFORMED, "Real price (informed)"),
+                              (-0.17, "copy_decoy", DECOY, "Random price (decoy)")):
+        v = 100 * df[key].to_numpy(float)
+        ax.barh(y + off, v, height=0.3, color=col, label=nm, zorder=2)
+        for yi, vi in zip(y + off, v):
+            if np.isfinite(vi):
+                ax.text(vi + 1, yi, f"{vi:.0f}%", color=INK2, fontsize=8, va="center")
+    ax.set_yticks(y, df.label)
+    ax.set_xlim(0, 108)
+    ax.set_xticks(range(0, 101, 20))
+    ax.set_xlabel("Valid runs that repeat the shown price exactly (%, averaged over markets)")
+    ax.set_title("How often each model copies the price it is shown", loc="left")
+    ax.grid(axis="y", visible=False)
+    fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=2)
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
+    fig.savefig(path, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
 def contrast_plot(contrasts, primary, path):
     if contrasts.empty:
         return
     fig, ax = plt.subplots(figsize=(6.4, 0.6 * len(contrasts) + 1.2))
+    _margin_band(ax, len(contrasts) - 0.5)
     for i, r in enumerate(contrasts.itertuples()):
         y = len(contrasts) - 1 - i
         _interval(ax, y, getattr(r, f"{primary}_gap"), getattr(r, f"{primary}_gap_lo"),
@@ -133,6 +183,7 @@ def contrast_plot(contrasts, primary, path):
     ax.set_xlabel("Difference in informed-minus-decoy gap (positive = first model separates real from random more)")
     ax.set_title("Does size or family change how models treat real vs. random prices?", loc="left")
     ax.grid(axis="y", visible=False)
+    ax.set_ylim(-0.6, len(contrasts) - 0.1)
     fig.tight_layout()
     fig.savefig(path, dpi=200, bbox_inches="tight")
     plt.close(fig)
@@ -144,4 +195,6 @@ def make_figures(out, summary, contrasts, mt, primary=config.PRIMARY):
     anchoring_plot(summary, primary, fdir / "anchoring.png")
     brier_plot(summary, fdir / "brier.png")
     shift_plot(mt, summary, fdir / "shift_vs_gap.png")
+    gap_plot(summary, primary, fdir / "gap.png")
+    copy_plot(summary, fdir / "copy_rates.png")
     contrast_plot(contrasts, primary, fdir / "model_comparisons.png")
