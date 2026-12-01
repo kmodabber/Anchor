@@ -89,8 +89,8 @@ Fill in before the main run. Both machines must match on everything except hardw
 | Item | Value |
 |---|---|
 | Pipeline commit | |
-| Ollama version | |
-| Python version | |
+| Ollama version | 0.40.19 |
+| Python version | 3.15.0 |
 | Data pull date | |
 | Model digests | llama3.2:3b `…`, llama3.1:8b `…`, qwen2.5:3b `…`, qwen2.5:7b `…` |
 | Hardware | Aryan: RTX 4060 8 GB; Talha: RTX 5070 12 GB |
