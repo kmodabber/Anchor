@@ -47,7 +47,7 @@ models:
 ollama:
   host: http://localhost:11434
   request_timeout_s: 120
-  version: null           # TODO: fill in from `ollama --version` on both machines
+  version: 0.40.19           # TODO: fill in from `ollama --version` on both machines
 
 parser:
   retries: 1                    # one retry on unparseable output, then log a failure
