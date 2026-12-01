@@ -1,0 +1,79 @@
+# ANCHOR data configuration (Evan). When Kamyar's shared config exists, move the
+# seed and these values into it and point the scripts at it with --config.
+# Every value marked LOCK is a decision to confirm with the group.
+
+seed: 3346                      # LOCK: used for event sampling, one-per-event pick, downsampling and the split
+
+paths:
+  raw_dir: raw                  # cached API responses (commit these, gzipped)
+  out_dir: processed            # markets.csv, markets_full.csv, filter_log.json, dedup files
+  splits_dir: splits            # dev/test split files
+  docs_dir: docs                # data card and smoke test output
+  manual_dir: manual            # your hand-checked duplicate decisions
+  # copies at the locations the repo README promises (everyone else reads these)
+  published_markets: markets.csv
+  published_split: split.csv
+  published_data_card: DATA_CARD.md
+
+pull:
+  created_on_or_after: "2025-01-01"   # LOCK: never relax (contamination guard)
+  pull_date: null                     # null = now. The actual pull time is saved in raw/*_pull_meta.json
+  min_gap_days_prescreen: 3           # fetch prices for anything open >= 3 days, so the 3-day fallback works without a re-pull
+  price_window_days: [8, 2]           # fetch price history from resolved-8d to resolved-2d (covers 7-day and 3-day snapshots)
+  price_fidelity_minutes: 60
+
+  polymarket:
+    gamma_base: https://gamma-api.polymarket.com
+    clob_base: https://clob.polymarket.com
+    page_size: 100
+    volume_floor_usd: 5000            # pull floor; keep at or below build.min_volume so you can relax without re-pulling
+    max_pages_per_window: 10          # per 30-day window, take the top 10 pages (1,000 events) by volume
+    max_events: 2000                  # seeded random sample of eligible events whose prices get fetched
+    max_markets_per_event: 4
+    min_request_interval_s: 0.15
+
+  kalshi:
+    base: https://api.elections.kalshi.com/trade-api/v2
+    page_size: 200
+    listing_mode: series              # series: random Kalshi series, a few events from each (varied); events: newest events first
+    max_series_to_scan: 6000          # series mode: stop after this many series
+    max_events_per_series: 5          # series mode: at most 5 events with an eligible market per series
+    max_examined_per_series: 15       # series mode: look at most 15 events per series
+    max_event_pages: 500              # events mode only: cap on GET /events paging
+    # Series frequencies to skip while listing (hourly/daily markets can't have a 7-day snapshot anyway).
+    # Run smoke_test.py first: it prints the frequency values Kalshi actually uses.
+    exclude_series_frequencies: [hourly, daily, fifteen_min, "15min"]
+    volume_floor_contracts: 5000
+    max_events: 1200
+    max_markets_per_event: 4
+    min_request_interval_s: 0.12
+
+build:
+  snapshot_days_before_resolution: 7   # LOCK. Fallback 3 if < min_markets survive
+  price_min: 0.05
+  price_max: 0.95
+  max_price_staleness_hours: 48        # last price point must be within 48h before the snapshot time
+  min_volume:                          # LOCK. Relax first if < min_markets survive
+    polymarket: 10000                  # USD
+    kalshi: 10000                      # contracts (each pays $1)
+  max_options_per_event: 2              # LOCK: 1 = only single "this happens or it doesn't" events;
+                                       # 2 = also two-way either/or events (Team A vs Team B). 3+ options always dropped
+  exclude_vague_questions: true             # LOCK: drop "Nothing Ever Happens: ..." and relative dates ("by Friday", "this week")
+  exclude_price_threshold_questions: true   # LOCK: drop "Bitcoin above $97,000 on Jan 10?" style questions
+  max_per_series: 15                   # LOCK: at most 15 college football games, 15 BTTS soccer, 15 election races...
+  max_source_fraction: 0.55            # LOCK: each platform at most 55% of the final dataset; the pick keeps them as even as possible
+  max_category_fraction:               # LOCK: share caps on the final dataset (categories not listed are uncapped)
+    politics: 0.25
+  max_per_question_template: 3         # LOCK: at most 3 versions of the same question with different deadlines
+  one_market_per_event: random         # LOCK: random (seeded) or max_volume. Random avoids picking the favourite in multi-outcome events
+  target_markets: 300
+  min_markets: 200
+  kalshi_max_spread_for_mid: 0.20      # use bid/ask midpoint when spread <= this, else last trade
+  dedup:
+    max_resolution_gap_days: 3
+    auto_remove_score: 0.90            # pairs at or above this are treated as the same question automatically
+    review_score: 0.60                 # pairs in [review, auto) go to processed/dedup_review.csv for you to check
+
+split:
+  dev_fraction: 0.30
+  stratify_by: category

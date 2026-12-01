@@ -1,0 +1,47 @@
+{
+  "source": "kalshi",
+  "pull_time_utc": "2026-11-23T18:55:55Z",
+  "config_file": "/Users/evanthomas/Downloads/data/config_data.yaml",
+  "historical_cutoff": {
+    "market_positions_last_updated_ts": "2026-09-24T00:00:00Z",
+    "market_settled_ts": "2026-09-24T00:00:00Z",
+    "orders_updated_ts": "2026-11-09T00:00:00Z",
+    "trades_created_ts": "2026-09-24T00:00:00Z"
+  },
+  "endpoints": {
+    "events": "https://api.elections.kalshi.com/trade-api/v2/events",
+    "historical_markets": "https://api.elections.kalshi.com/trade-api/v2/historical/markets",
+    "series": "https://api.elections.kalshi.com/trade-api/v2/series",
+    "candlesticks_live": "https://api.elections.kalshi.com/trade-api/v2/series/{series}/markets/{ticker}/candlesticks",
+    "candlesticks_historical": "https://api.elections.kalshi.com/trade-api/v2/historical/markets/{ticker}/candlesticks"
+  },
+  "listing_params": {
+    "status": "settled",
+    "with_nested_markets": true,
+    "min_close_ts": "2025-01-01T00:00:00Z",
+    "page_size": 200
+  },
+  "sampling": {
+    "mode": "series",
+    "series_eligible": 16239,
+    "series_scanned": 6000,
+    "max_events_per_series": 5,
+    "max_examined_per_series": 15
+  },
+  "events_listed": 70195,
+  "events_examined": 14513,
+  "historical_market_lookups": 8196,
+  "markets_examined": 159072,
+  "metadata_screen": {
+    "open_too_short_for_snapshot": 2684,
+    "event_has_3plus_options": 149892,
+    "created_before_cutoff": 266,
+    "eligible": 1217,
+    "not_binary_yes_no": 4260,
+    "below_volume_threshold": 753
+  },
+  "sampled_events": 898,
+  "price_requests": 1217,
+  "markets_with_price_history": 1066,
+  "api_calls": 17132
+}

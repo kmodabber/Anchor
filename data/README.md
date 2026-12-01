@@ -17,3 +17,7 @@ Order after a fresh pull: write `markets.csv` and `split.csv`, run
 - `split.csv`: dev/test assignment per market (Aryan and Evan). Columns:
   `market_id, split`, where split is `dev` or `test`.
 - `DATA_CARD.md`: counts dropped by each filter, and final counts by category and platform.
+
+- How markets.csv was built: PIPELINE.md explains the pull scripts (scripts/), filters and raw API cache. Rebuild with `cd data && python run_all.py --skip-pull`, then run drop_same_event and make_decoys as above.
+- API pull: 2026-11-23 (Polymarket 18:46 UTC, Kalshi 18:56 UTC; exact times in raw/*_pull_meta.json).
+- Volume: lifetime total reported by the API at pull time, not volume up to the snapshot. Polymarket `volumeNum` is in USD; Kalshi `volume` is in contracts. Filter: at least 10,000 on each platform (6 Polymarket and 521 Kalshi markets dropped; see DATA_CARD.md).

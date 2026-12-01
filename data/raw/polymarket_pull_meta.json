@@ -1,0 +1,34 @@
+{
+  "source": "polymarket",
+  "pull_time_utc": "2026-11-23T18:46:32Z",
+  "config_file": "/Users/evanthomas/Downloads/data/config_data.yaml",
+  "endpoints": {
+    "events": "https://gamma-api.polymarket.com/events",
+    "price_history": "https://clob.polymarket.com/prices-history"
+  },
+  "listing_params": {
+    "closed": true,
+    "start_date_min": "2025-01-01T00:00:00Z",
+    "end_date_max": "2026-11-23T18:46:32Z",
+    "volume_min": 5000,
+    "page_size": 100,
+    "order": "volume desc",
+    "window_days": 30,
+    "max_pages_per_window": 10
+  },
+  "events_listed": 23587,
+  "markets_listed": 504124,
+  "metadata_screen": {
+    "open_too_short_for_snapshot": 182,
+    "eligible": 1380,
+    "event_has_3plus_options": 195223,
+    "not_binary_yes_no": 307334,
+    "no_clean_resolution": 2,
+    "created_before_cutoff": 3
+  },
+  "eligible_events": 1380,
+  "sampled_events": 1380,
+  "price_requests": 1380,
+  "markets_with_price_history": 1379,
+  "api_calls": 1618
+}
