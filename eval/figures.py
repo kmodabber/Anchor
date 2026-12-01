@@ -41,13 +41,6 @@ def _interval(ax, y, v, lo, hi, color, marker="o", label=None):
     ax.plot([v], [y], marker=marker, ms=8, color=color, mec=SURFACE, mew=2, ls="none", label=label, zorder=3)
 
 
-def _margin_band(ax, y_text):
-    """Shade the +/- PRACTICAL_MARGIN band and label it "same"."""
-    m = config.PRACTICAL_MARGIN
-    ax.axvspan(-m, m, color=BAND, lw=0, zorder=0)
-    ax.text(-m / 2, y_text, "same", color=INK2, fontsize=8, ha="center", va="bottom")
-
-
 def anchoring_plot(summary, primary, path):
     df = _order(summary[summary.prompt_variant == config.ORIGINAL_VARIANT])
     fig, ax = plt.subplots(figsize=(6.4, 0.75 * len(df) + 1.3))
@@ -131,7 +124,9 @@ def shift_plot(mt, summary, path):
 def gap_plot(summary, primary, path):
     df = _order(summary[summary.prompt_variant == config.ORIGINAL_VARIANT])
     fig, ax = plt.subplots(figsize=(6.4, 0.6 * len(df) + 1.3))
-    _margin_band(ax, len(df) - 0.5)
+    m = config.PRACTICAL_MARGIN
+    ax.axvspan(-m, m, color=BAND, lw=0, zorder=0)
+    ax.text(-m / 2, len(df) - 0.5, "same", color=INK2, fontsize=8, ha="center", va="bottom")
     for i, r in enumerate(df.itertuples()):
         _interval(ax, len(df) - 1 - i, getattr(r, f"{primary}_gap"), getattr(r, f"{primary}_gap_lo"),
                   getattr(r, f"{primary}_gap_hi"), INFORMED)
@@ -173,7 +168,6 @@ def contrast_plot(contrasts, primary, path):
     if contrasts.empty:
         return
     fig, ax = plt.subplots(figsize=(6.4, 0.6 * len(contrasts) + 1.2))
-    _margin_band(ax, len(contrasts) - 0.5)
     for i, r in enumerate(contrasts.itertuples()):
         y = len(contrasts) - 1 - i
         _interval(ax, y, getattr(r, f"{primary}_gap"), getattr(r, f"{primary}_gap_lo"),
@@ -183,7 +177,6 @@ def contrast_plot(contrasts, primary, path):
     ax.set_xlabel("Difference in informed-minus-decoy gap (positive = first model separates real from random more)")
     ax.set_title("Does size or family change how models treat real vs. random prices?", loc="left")
     ax.grid(axis="y", visible=False)
-    ax.set_ylim(-0.6, len(contrasts) - 0.1)
     fig.tight_layout()
     fig.savefig(path, dpi=200, bbox_inches="tight")
     plt.close(fig)

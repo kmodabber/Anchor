@@ -330,6 +330,17 @@ def verdict(row: dict, primary: str = "cslope") -> str:
     }[cat]
 
 
+def robustness_result(old: dict, new: dict, primary: str = "cslope") -> str:
+    """Does a result hold under another prompt wording? "yes", "no" or "undetermined".
+
+    "undetermined" when either wording is inconclusive or has no complete markets.
+    Otherwise the full verdicts are compared, including the beat-the-parrot condition."""
+    for row in (old, new):
+        if not row["n_markets"] or verdict_category(row, primary) == "inconclusive":
+            return "undetermined"
+    return "yes" if verdict(old, primary) == verdict(new, primary) else "no"
+
+
 # ---------------------------------------------------------------------------
 # Diagnostics
 # ---------------------------------------------------------------------------

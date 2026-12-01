@@ -165,6 +165,33 @@ def test_exact_copier_is_parroting_even_though_brier_improves(runs):
     assert M.verdict(s).startswith("Treats real and decoy prices the same")
 
 
+REAL = dict(gap=(0.15, 0.30))
+REASONING = dict(gap=(0.15, 0.30), vs_parrot=(-0.04, -0.01))
+SAME = dict(gap=(-0.02, 0.05))
+IGNORES = dict(gap=(-0.02, 0.05), informed=(-0.02, 0.02), decoy=(-0.04, 0.01))
+UNCLEAR = dict(gap=(-0.05, 0.20))
+
+
+@pytest.mark.parametrize("old, new, expected", [
+    (SAME, SAME, "yes"),
+    (REASONING, REASONING, "yes"),
+    (REASONING, REAL, "no"),             # same price preference, but only one beats the parrot
+    (SAME, IGNORES, "no"),               # both gaps are near 0, but the behaviour differs
+    (SAME, REAL, "no"),
+    (UNCLEAR, UNCLEAR, "undetermined"),
+    (SAME, UNCLEAR, "undetermined"),
+    (UNCLEAR, REASONING, "undetermined"),
+])
+def test_robustness_result(old, new, expected):
+    assert M.robustness_result({**_row(**old), "n_markets": 50}, {**_row(**new), "n_markets": 50}) == expected
+
+
+def test_robustness_is_undetermined_without_complete_markets():
+    full = {**_row(**SAME), "n_markets": 50}
+    assert M.robustness_result(full, {"n_markets": 0}) == "undetermined"
+    assert M.robustness_result({"n_markets": 0}, full) == "undetermined"
+
+
 # --- diagnostics ----------------------------------------------------------------
 
 def _market_level(k_blind=5):
@@ -322,12 +349,16 @@ def test_end_to_end_writes_outputs(tmp_path):
         assert (tmp_path / "out" / f).exists(), f
     assert len(contrasts) == 4 and len(robust) == 4
     assert json.loads((tmp_path / "out" / "run_info.json").read_text())["subset"] == "test"
-    assert (robust.result_holds == (robust.category_original == robust.category_variant)).all()
+    for r in robust.itertuples():
+        unclear = "Inconclusive" in (r.verdict_original, r.verdict_variant)
+        same = r.verdict_original == r.verdict_variant
+        assert r.result_holds == ("undetermined" if unclear else "yes" if same else "no")
     assert {"copy_informed", "copy_decoy", "copy_gap", "copy_gap_lo", "copy_gap_hi"} <= set(summary.columns)
     assert "copy_gap" in contrasts.columns
     md = (tmp_path / "out" / "summary.md").read_text()
     for text in ("## Main test (minimum meaningful gap: 0.10)", "Informed - parrot (Brier)", "## Exact copies",
-                 "## Largest errors"):
+                 "## Largest errors", "The paraphrase prompt uses 3 runs vs 5 for the original",
+                 "Change in gap (paired) | Result holds |"):
         assert text in md, text
     assert "one blind run per market" not in md
 
@@ -345,5 +376,6 @@ def test_summary_warns_about_single_blind_runs(tmp_path):
     assert "one blind run per market" in md
     assert "- Llama 3.1 8B (original prompt)" in md
     assert "(paraphrase prompt)" not in md
+    assert "intervals are generally wider" not in md     # here the paraphrase has more runs, not fewer
     orig = summary[summary.prompt_variant == config.ORIGINAL_VARIANT]
     assert orig.cslope_informed.to_numpy() == pytest.approx(orig.slope_informed.to_numpy())

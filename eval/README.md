@@ -8,7 +8,7 @@ Run every command from the repo root. Definitions: `PROTOCOL.md` (root); tests: 
 
 ```
 pip install -r requirements.txt
-python -m pytest -q tests/test_eval.py   # 30 tests
+python -m pytest -q tests/test_eval.py   # 39 tests
 ```
 
 ## Use
@@ -31,7 +31,7 @@ python -m pytest -q tests/test_eval.py   # 30 tests
 | `summary.md` | All tables in readable form, with verdicts |
 | `model_summary.csv` | Every statistic with 95% interval, per model and prompt variant |
 | `model_comparisons.csv` | The four planned size and family contrasts |
-| `robustness.csv` | Original vs paraphrased prompt, per model |
+| `robustness.csv` | Original vs paraphrased prompt, per model: both verdicts, paired change, and whether the result holds (yes/no/undetermined) |
 | `breakdown_category.csv`, `breakdown_source.csv` | Secondary breakdowns |
 | `outliers.csv` | Median absolute error and the 5 largest misses, per prompt variant, model and condition |
 | `parse_rates.csv` | Parse failures per model and condition |

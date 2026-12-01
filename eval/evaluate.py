@@ -106,8 +106,6 @@ def run(markets, decoys, responses, split, subset="test", out=Path("results/eval
         s_new = summary[(summary.prompt_variant == variant) & (summary.model == model)].iloc[0]
         s_old = summary[(summary.prompt_variant == config.ORIGINAL_VARIANT) & (summary.model == model)].iloc[0]
         g = f"{primary}_gap"
-        # no complete markets: no intervals, so no category and nothing that can hold
-        cat_old, cat_new = (M.verdict_category(s, primary) if s["n_markets"] else "no data" for s in (s_old, s_new))
         diff = {g: np.nan, f"{g}_lo": np.nan, f"{g}_hi": np.nan}
         diff.update(M.contrast(a, orig[model], stats=(g,), n_boot=n_boot))
         rrow.append({
@@ -115,8 +113,8 @@ def run(markets, decoys, responses, split, subset="test", out=Path("results/eval
             "gap_original": s_old[g], "gap_original_lo": s_old[f"{g}_lo"], "gap_original_hi": s_old[f"{g}_hi"],
             "gap_variant": s_new[g], "gap_variant_lo": s_new[f"{g}_lo"], "gap_variant_hi": s_new[f"{g}_hi"],
             "change": diff[g], "change_lo": diff[f"{g}_lo"], "change_hi": diff[f"{g}_hi"],
-            "category_original": cat_old, "category_variant": cat_new,
-            "result_holds": cat_old == cat_new and cat_old != "no data",
+            "verdict_original": s_old["verdict"], "verdict_variant": s_new["verdict"],
+            "result_holds": M.robustness_result(s_old, s_new, primary),
         })
     robust = pd.DataFrame(rrow)
     robust.to_csv(out / "robustness.csv", index=False)
@@ -140,6 +138,8 @@ def run(markets, decoys, responses, split, subset="test", out=Path("results/eval
     meta = {"subset": subset, "primary": primary, "n_boot": n_boot, "boot_seed": config.BOOT_SEED,
             "min_gap": config.MIN_GAP, "min_valid_run_frac": config.MIN_VALID_RUN_FRAC,
             "practical_margin": config.PRACTICAL_MARGIN, "copy_tolerance": config.COPY_TOLERANCE,
+            "runs_per_variant": {v: int(n) for v, n in
+                                 mt.groupby("prompt_variant")[[f"n_{c}" for c in config.CONDITIONS]].max().max(axis=1).items()},
             "single_blind_run": [{"prompt_variant": v, "model": m} for v, m in M.single_blind_run_groups(mt)],
             "n_markets_in_subset": int(len(markets)),
             "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "data_checks": notes}
@@ -212,14 +212,20 @@ def write_markdown(out, summary, contrasts, robust, breakdowns, parse, outliers,
                      f"{fmt(r, 'brier_informed')} | {fmt(r, 'copy_gap')} |")
     if not robust.empty:
         L += ["", "## Robustness to prompt wording", "",
-              "The result holds when the verdict category is the same under both wordings. "
-              "Inconclusive under both counts as the same category, but is not evidence of robustness.", "",
-              "| Model | Variant | Gap, original | Gap, variant | Change | Category, original | Category, variant | Result holds |",
+              "The result holds when the full verdict, including the beat-the-parrot condition, is the same under "
+              "both wordings. It is undetermined when either wording is inconclusive or has no complete markets.", ""]
+        runs = meta["runs_per_variant"]
+        n_orig = runs[config.ORIGINAL_VARIANT]
+        fewer = [f"The {v} prompt uses {runs[v]} runs vs {n_orig} for the original, so its intervals are generally wider."
+                 for v in sorted(set(robust.prompt_variant)) if runs[v] < n_orig]
+        if fewer:
+            L += [" ".join(fewer), ""]
+        L += ["| Model | Variant | Gap, original | Gap, variant | Verdict, original | Verdict, variant | "
+              "Change in gap (paired) | Result holds |",
               "|---|---|---|---|---|---|---|---|"]
         for _, r in robust.iterrows():
             L.append(f"| {r.label} | {r.prompt_variant} | {fmt(r, 'gap_original')} | {fmt(r, 'gap_variant')} | "
-                     f"{fmt(r, 'change')} | {r.category_original} | {r.category_variant} | "
-                     f"{'yes' if r.result_holds else 'no'} |")
+                     f"{r.verdict_original} | {r.verdict_variant} | {fmt(r, 'change')} | {r.result_holds} |")
     for col, df in breakdowns.items():
         if df.empty:
             continue
