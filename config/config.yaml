@@ -26,7 +26,7 @@ data:
   snapshot_days_before_resolution: 7
   snapshot_price_min: 0.05
   snapshot_price_max: 0.95
-  min_volume_usd: null    # TODO(Evan): agree on the threshold
+  min_volume_usd: 10000  # Polymarket in USD; Kalshi in contracts
   target_markets: 300
   min_markets: 200
 

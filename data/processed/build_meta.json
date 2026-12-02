@@ -1,0 +1,90 @@
+{
+  "built_at_utc": "2026-12-01T20:38:28Z",
+  "config": {
+    "seed": 3346,
+    "paths": {
+      "raw_dir": "raw",
+      "out_dir": "processed",
+      "splits_dir": "splits",
+      "docs_dir": "docs",
+      "manual_dir": "manual",
+      "published_markets": "markets.csv",
+      "published_split": "split.csv",
+      "published_data_card": "DATA_CARD.md"
+    },
+    "pull": {
+      "created_on_or_after": "2025-01-01",
+      "pull_date": null,
+      "min_gap_days_prescreen": 3,
+      "price_window_days": [
+        8,
+        2
+      ],
+      "price_fidelity_minutes": 60,
+      "polymarket": {
+        "gamma_base": "https://gamma-api.polymarket.com",
+        "clob_base": "https://clob.polymarket.com",
+        "page_size": 100,
+        "volume_floor_usd": 5000,
+        "max_pages_per_window": 10,
+        "max_events": 2000,
+        "max_markets_per_event": 4,
+        "min_request_interval_s": 0.15
+      },
+      "kalshi": {
+        "base": "https://api.elections.kalshi.com/trade-api/v2",
+        "page_size": 200,
+        "listing_mode": "series",
+        "max_series_to_scan": 6000,
+        "max_events_per_series": 5,
+        "max_examined_per_series": 15,
+        "max_event_pages": 500,
+        "exclude_series_frequencies": [
+          "hourly",
+          "daily",
+          "fifteen_min",
+          "15min"
+        ],
+        "volume_floor_contracts": 5000,
+        "max_events": 1200,
+        "max_markets_per_event": 4,
+        "min_request_interval_s": 0.12
+      }
+    },
+    "build": {
+      "snapshot_days_before_resolution": 7,
+      "price_min": 0.05,
+      "price_max": 0.95,
+      "max_price_staleness_hours": 48,
+      "min_volume": {
+        "polymarket": 10000,
+        "kalshi": 10000
+      },
+      "max_options_per_event": 2,
+      "exclude_vague_questions": true,
+      "exclude_price_threshold_questions": true,
+      "max_per_series": 15,
+      "max_source_fraction": 0.55,
+      "max_category_fraction": {
+        "politics": 0.25
+      },
+      "max_per_question_template": 3,
+      "one_market_per_event": "random",
+      "target_markets": 300,
+      "min_markets": 200,
+      "kalshi_max_spread_for_mid": 0.2,
+      "dedup": {
+        "max_resolution_gap_days": 3,
+        "auto_remove_score": 0.9,
+        "review_score": 0.6
+      }
+    },
+    "split": {
+      "dev_fraction": 0.3,
+      "stratify_by": "category"
+    }
+  },
+  "n_markets": 300,
+  "markets_csv_sha256": "480bb8d3172dbe8c54cd47b1a179b7af22a136db9af24faf929eb9436bf682a6",
+  "unreviewed_duplicate_pairs": 0
+}

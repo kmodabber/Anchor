@@ -1,0 +1,91 @@
+market_id,source,category,question,created,resolved,snapshot_date,snapshot_price,outcome,volume
+ks_KXACQANNOUNCESPACEX-27JAN01,kalshi,economics,Will SpaceX acquire Cursor this year?,2026-04-21T23:55:39Z,2026-06-16T14:03:11Z,2026-06-09T14:03:11Z,0.865,1,42675.46
+ks_KXANYDEMWINTEXAS-26NOV03,kalshi,politics,Will the number of Democrats who win a statewide election in Texas in 2026 be above 0?,2026-02-01T20:33:20Z,2026-11-04T07:51:59Z,2026-10-28T07:51:59Z,0.735,1,52615.91
+ks_KXEARTHQUAKE-25OCT31-8.0,kalshi,weather,8.0 earthquake in Oct 2025?,2025-10-03T23:00:39Z,2025-11-01T03:59:00Z,2025-10-25T03:59:00Z,0.055,0,73835.0
+ks_KXEGGS-JAN-0,kalshi,economics,Will egg prices go up in Jan 2026?,2026-01-16T00:12:29Z,2026-02-13T13:25:00Z,2026-02-06T13:25:00Z,0.245,0,41850.0
+ks_KXEGGS-MAY26-0,kalshi,economics,Will egg prices rise by more than 0% in May 2026?,2026-04-09T16:02:15Z,2026-06-10T13:25:00Z,2026-06-03T13:25:00Z,0.275,0,41671.13
+ks_KXELONVISIT-27JAN-EMUS,kalshi,politics,Will Elon Musk visit the White House before 2027?,2025-11-05T01:50:13Z,2025-11-19T00:48:34Z,2025-11-12T00:48:34Z,0.545,1,12766.0
+ks_KXIASENATE-26-JTUR,kalshi,politics,Who will win the 2026 Iowa Senate election? Will Josh Turek win?,2026-05-05T17:28:58Z,2026-11-04T06:37:43Z,2026-10-28T06:37:43Z,0.415,1,37453.14
+ks_KXKXSPOTIFYALBUMRELEASEDATESC-26FEB01,kalshi,culture,Will YoungBoy Never Broke Again release Slime Cry before February?,2025-12-24T07:50:22Z,2026-01-16T16:33:14Z,2026-01-09T16:33:14Z,0.29,1,12701.0
+ks_KXLIGAMXBTTS-26OCT09PUELEO-BTTS,kalshi,sports,Puebla vs Leon: Will both teams score?,2026-10-03T01:02:28Z,2026-10-10T02:56:21Z,2026-10-03T02:56:21Z,0.565,1,70090.67
+ks_KXMEETPTZ-25,kalshi,politics,"Trump, Putin, and Zelenskyy meet before Aug 21, 2025?",2025-08-07T18:49:51Z,2025-08-21T03:59:00Z,2025-08-14T03:59:00Z,0.055,0,321773.0
+ks_KXMEPRIMARY-01R26-RRUS,kalshi,politics,Will Ronald Russell be the Republican nominee for ME-01?,2026-04-17T18:16:50Z,2026-06-10T15:29:50Z,2026-06-03T15:29:50Z,0.925,1,23141.82
+ks_KXMLBSERIES-26CLETBALCS-TB,kalshi,sports,Will Cleveland vs Tampa Bay Championship Series winner: Tampa Bay win?,2026-10-11T05:56:16Z,2026-10-20T03:10:24Z,2026-10-13T03:10:24Z,0.465,1,169750.43
+ks_KXMLBSERIES-26LADMILNLCS-MIL,kalshi,sports,Will Los Angeles D vs Milwaukee Championship Series winner: Milwaukee win?,2026-10-08T05:21:57Z,2026-10-16T03:11:15Z,2026-10-09T03:11:15Z,0.405,1,202917.29
+ks_KXMMAFIGHT-26JUL31YAGSHIPOWELL-YAGSHI,kalshi,sports,"PFL: Will Dovlet Yagshimuradov win the Dovlet Yagshimuradov vs Simeon Powell professional MMA fight scheduled for Jul 31, 2026?",2026-07-30T01:48:00Z,2026-08-08T13:39:24Z,2026-08-01T13:39:24Z,0.685,0,181873.36
+ks_KXMRBEAST100M-25AUG31,kalshi,culture,Will any MrBeast video get more than 100 Million views a week after upload in August?,2025-08-11T21:57:56Z,2025-09-08T14:00:00Z,2025-09-01T14:00:00Z,0.1,0,187400.0
+ks_KXMUSKTAGDJT-25JUL,kalshi,culture,Will Musk tag Trump in a post on X in Jul 2025?,2025-07-02T19:25:12Z,2025-08-01T03:59:00Z,2025-07-25T03:59:00Z,0.175,0,145254.0
+ks_KXMUSKTAGDJT-25SEP,kalshi,culture,Will Elon Musk tag Donald Trump in a post on X in Sep 2025?,2025-09-02T22:04:02Z,2025-10-01T03:59:00Z,2025-09-24T03:59:00Z,0.15,0,29270.0
+ks_KXNCAAFGAME-26NOV14CINISU-ISU,kalshi,sports,Cincinnati vs Iowa St.: Will Iowa St. win?,2026-10-31T22:08:07Z,2026-11-14T20:10:25Z,2026-11-07T20:10:25Z,0.49,1,603962.18
+ks_KXNDEBTSHRINK-25JUL,kalshi,economics,Will the national debt shrink this quarter?,2025-06-17T20:12:09Z,2025-07-01T03:59:00Z,2025-06-24T03:59:00Z,0.485,1,279961.0
+ks_KXNEWVIDEOFETTYWAP-26,kalshi,culture,Will Fetty Wap post a new video before July?,2026-03-10T20:35:39Z,2026-03-20T14:21:12Z,2026-03-13T14:21:12Z,0.69,1,12602.0
+ks_KXNFLGAME-26OCT11CHIGB-CHI,kalshi,sports,CHI Bears vs GB Packers: Will Chicago win?,2026-09-29T04:01:25Z,2026-10-11T20:07:30Z,2026-10-04T20:07:30Z,0.49,0,9073977.06
+ks_KXNFLGAME-26OCT25GBDET-DET,kalshi,sports,Green Bay vs Detroit: Will Detroit win?,2026-10-13T04:01:22Z,2026-10-25T23:33:17Z,2026-10-18T23:33:17Z,0.605,1,9655166.23
+ks_KXNVCONTROLLER-26NOV03-MMAC,kalshi,politics,Will Michael MacDougall win the 2026 Nevada State Controller election?,2026-09-09T20:39:52Z,2026-11-04T20:28:22Z,2026-10-28T20:28:22Z,0.325,1,11787.19
+ks_KXSENATELA-26NOV-R,kalshi,politics,Will Republicans win the Senate race in Louisiana?,2025-11-20T20:49:56Z,2026-11-04T05:35:02Z,2026-10-28T05:35:02Z,0.9055,1,1623902.37
+ks_KXSERIEABTTS-26AUG22GENNAP-BTTS,kalshi,sports,Genoa vs Napoli: Will both teams score?,2026-08-15T19:04:16Z,2026-08-22T21:07:08Z,2026-08-15T21:07:08Z,0.455,0,25406.61
+ks_KXSERIEABTTS-26OCT29FROLEC-BTTS,kalshi,sports,Frosinone vs Lecce: Will both teams score?,2026-10-22T18:02:47Z,2026-10-29T19:34:28Z,2026-10-22T19:34:28Z,0.63,1,144600.84
+ks_KXSTREAMERHAIRCUT-25OCT01,kalshi,culture,"Will Kai Cenat cut their hair on stream before Oct 1, 2025?",2025-09-02T14:26:15Z,2025-09-30T22:50:09Z,2025-09-23T22:50:09Z,0.6,1,169855.0
+ks_KXTAYLORSWIFT-26,kalshi,culture,Will Taylor Swift release an album this year?,2025-09-04T21:04:17Z,2025-10-03T04:04:55Z,2025-09-26T04:04:55Z,0.24,1,76967.0
+ks_KXTRUMPFOOTBALL-26JAN01,kalshi,politics,Will Donald Trump attend a football game this year?,2025-09-11T21:40:30Z,2025-11-09T23:58:08Z,2025-11-02T23:58:08Z,0.725,1,288674.0
+ks_KXUELADVANCE-26AUG13CSKMTA-CSK,kalshi,sports,Will CSKA Sofia vs Maccabi Tel Aviv: CSKA Sofia advance?,2026-08-06T18:30:16Z,2026-08-13T20:00:33Z,2026-08-06T20:00:33Z,0.75,1,64029.91
+ks_KXUFCFIGHT-26NOV14THORAD-RAD,kalshi,sports,Stephen Thompson vs Charles Radtke: Will Charles Radtke win?,2026-11-01T04:35:47Z,2026-11-15T01:59:36Z,2026-11-08T01:59:36Z,0.45,0,1591644.43
+ks_KXUSOPENCUPADVANCE-26SEP14COLSTL-STL,kalshi,sports,Colorado vs Saint Louis: Will Saint Louis advance?,2026-09-01T00:37:00Z,2026-09-17T02:00:00Z,2026-09-10T02:00:00Z,0.81,1,104760.38
+ks_KXWCAWARDCOMBO-26LMESSI10-YES,kalshi,sports,Will Lionel Messi win the Golden Boot and the Golden Ball in the 2026 Men's FIFA World Cup?,2026-06-23T17:20:22Z,2026-07-19T22:16:10Z,2026-07-12T22:16:10Z,0.205,0,270120.18
+ks_KXWCTEAMSINGAME-26ARGPOR-Y,kalshi,sports,Will Argentina play Portugal in the 2026 Men's FIFA World Cup?,2026-06-15T02:41:44Z,2026-07-08T15:38:26Z,2026-07-01T15:38:26Z,0.05,0,17302.03
+ks_KXWNBARAISE-25,kalshi,sports,Will WNBA players get a raise in 2025?,2025-07-24T14:30:14Z,2026-01-01T04:59:00Z,2025-12-25T04:59:00Z,0.07,0,16633.0
+ks_KXWOMHOCKEY-26FEB14SWESVK-SWE,kalshi,sports,Sweden vs Slovakia: Will Sweden win?,2026-02-04T16:12:53Z,2026-02-14T13:50:03Z,2026-02-07T13:50:03Z,0.88,1,103190.0
+ks_KXWOMHOCKEY-26FEB14USADNK-USA,kalshi,sports,United States vs Denmark: Will United States win?,2026-02-04T16:12:55Z,2026-02-14T22:44:40Z,2026-02-07T22:44:40Z,0.92,1,834125.0
+ks_KXWOMHOCKEY-26FEB15USADEU-USA,kalshi,sports,United States vs Germany: Will United States win?,2026-02-04T16:12:55Z,2026-02-15T22:39:57Z,2026-02-08T22:39:57Z,0.815,1,507763.0
+ks_KXWTATOURNWIN-26SWVW-Y,kalshi,sports,Will Serena Williams and Venus Williams win Wimbledon Women Doubles in 2026?,2026-06-16T14:12:16Z,2026-07-04T20:16:56Z,2026-06-27T20:16:56Z,0.075,0,81370.32
+pm_1369672,polymarket,economics,Will Papa John's International (PZZA) beat quarterly earnings?,2026-02-12T15:23:33Z,2026-02-26T14:23:52Z,2026-02-19T14:23:52Z,0.67,1,365785.09
+pm_1370976,polymarket,economics,Will Hilton Grand Vacations (HGV) beat quarterly earnings?,2026-02-12T22:19:00Z,2026-02-26T14:45:26Z,2026-02-19T14:45:26Z,0.22,0,850539.22
+pm_1795527,polymarket,politics,"Russia x Ukraine ceasefire by May 31, 2026?",2026-03-30T19:26:34Z,2026-05-09T19:52:26Z,2026-05-02T19:52:26Z,0.0595,1,141250712.68
+pm_2407533,polymarket,crypto,Will Microstrategy announce a Bitcoin purchase June 2-8?,2026-06-01T04:30:00Z,2026-06-08T14:05:54Z,2026-06-01T14:05:54Z,0.635,1,1378555.98
+pm_2470849,polymarket,sports,President Trump to Attend World Cup Final?,2026-06-08T15:29:25Z,2026-07-19T22:58:25Z,2026-07-12T22:58:25Z,0.92,1,1538609.97
+pm_517031,polymarket,crypto,Will MicroStrategy hold 500k+ BTC before March?,2025-01-01T13:26:08Z,2025-03-01T08:35:25Z,2025-02-22T08:35:25Z,0.465,0,3295915.83
+pm_518491,polymarket,politics,Netanyahu attends Auschwitz commemoration in Poland?,2025-01-14T15:47:41Z,2025-01-28T10:32:54Z,2025-01-21T10:32:54Z,0.075,0,15930.27
+pm_518493,polymarket,economics,RedNote/Xiaohongshu #1 app on Jan 24?,2025-01-14T16:20:54Z,2025-01-24T19:56:03Z,2025-01-17T19:56:03Z,0.58,0,46263.06
+pm_519576,polymarket,economics,"Google Maps renames it ""Gulf of America"" before March?",2025-01-22T02:01:24Z,2025-02-11T00:43:58Z,2025-02-04T00:43:58Z,0.82,1,1094425.32
+pm_519710,polymarket,economics,TikTok on App Store again before March?,2025-01-22T23:25:10Z,2025-02-14T05:05:44Z,2025-02-07T05:05:44Z,0.11,1,112605.05
+pm_520265,polymarket,economics,DeepSeek V4 released before May?,2025-01-27T00:02:55Z,2025-05-01T10:06:57Z,2025-04-24T10:06:57Z,0.05,0,154722.39
+pm_521474,polymarket,economics,Will the EU impose tariffs on the U.S. before May?,2025-02-02T20:43:56Z,2025-04-14T21:22:00Z,2025-04-07T21:22:00Z,0.735,1,203154.24
+pm_521505,polymarket,culture,Will 'Captain America' Opening Weekend Box Office be >$100m?,2025-02-03T15:31:30Z,2025-02-19T01:05:02Z,2025-02-12T01:05:02Z,0.08,0,144596.84
+pm_522050,polymarket,economics,Bank of England rate cut in March meeting?,2025-02-06T20:26:24Z,2025-03-20T14:27:20Z,2025-03-13T14:27:20Z,0.0515,0,45343.78
+pm_522080,polymarket,crypto,Will Kanye launch a coin in February?,2025-02-07T14:01:01Z,2025-03-01T08:00:23Z,2025-02-22T08:00:23Z,0.67,0,27507326.47
+pm_523341,polymarket,culture,Will Playboi Carti release “I AM MUSIC” by June 1?,2025-02-13T19:15:04Z,2025-03-14T13:53:31Z,2025-03-07T13:53:31Z,0.585,1,352479.49
+pm_523998,polymarket,culture,Will Pope Francis step down before July?,2025-02-18T19:46:17Z,2025-04-21T10:56:31Z,2025-04-14T10:56:31Z,0.06,0,159450.97
+pm_524145,polymarket,politics,Will Trump meet with Zelenskyy before July?,2025-02-19T19:45:56Z,2025-02-28T20:40:46Z,2025-02-21T20:40:46Z,0.695,1,183568.45
+pm_525155,polymarket,crypto,Will Strategy purchase Bitcoin Feb 25-Mar 3?,2025-02-24T22:10:45Z,2025-03-04T07:20:23Z,2025-02-25T07:20:23Z,0.56,0,705194.68
+pm_526628,polymarket,crypto,Will Strategy purchase Bitcoin Feb Mar 4-10?,2025-03-03T19:00:41Z,2025-03-11T06:16:45Z,2025-03-04T06:16:45Z,0.455,0,462798.19
+pm_526842,polymarket,economics,Will Fed end QT before May?,2025-03-04T18:18:56Z,2025-03-17T00:23:49Z,2025-03-10T00:23:49Z,0.445,1,6253067.83
+pm_527827,polymarket,crypto,Ethereum all time high before 2026?,2025-03-11T21:59:42Z,2025-08-22T23:07:40Z,2025-08-15T23:07:40Z,0.8425,1,1320759.3
+pm_528610,polymarket,culture,Tom Cruise and Ana de Armas confirmed relationship by April?,2025-03-17T16:25:10Z,2025-05-01T07:55:01Z,2025-04-24T07:55:01Z,0.0935,0,58076.21
+pm_529046,polymarket,sports,Will Barcelona win the treble?,2025-03-19T22:49:33Z,2025-05-07T01:02:16Z,2025-04-30T01:02:16Z,0.29,0,231939.9
+pm_532897,polymarket,politics,Trump x Ukraine mineral deal signed before May?,2025-03-31T22:39:04Z,2025-05-04T01:10:41Z,2025-04-27T01:10:41Z,0.14,1,6833523.78
+pm_532919,polymarket,politics,Trump approval >45% on May 1?,2025-03-31T23:32:37Z,2025-05-03T04:12:08Z,2025-04-26T04:12:08Z,0.055,0,206594.5
+pm_533744,polymarket,economics,Will Trump lower tariffs on China in April?,2025-04-03T00:30:45Z,2025-04-16T08:19:34Z,2025-04-09T08:19:34Z,0.395,1,11020745.16
+pm_539980,polymarket,politics,Record low border encounters in April?,2025-04-28T16:24:05Z,2025-05-12T19:25:12Z,2025-05-05T19:25:12Z,0.185,0,103509.76
+pm_540156,polymarket,crypto,Celsius founder sentenced to 20+ years?,2025-04-29T16:17:36Z,2025-05-09T05:19:22Z,2025-05-02T05:19:22Z,0.16,0,84921.72
+pm_541647,polymarket,politics,Israel x Hamas ceasefire before 2026?,2025-05-05T21:23:14Z,2025-10-09T02:02:34Z,2025-10-02T02:02:34Z,0.466,1,3556471.14
+pm_548006,polymarket,politics,Will Russia capture Yablunivka before July?,2025-05-28T19:27:00Z,2025-07-01T07:34:11Z,2025-06-24T07:34:11Z,0.24,0,255684.02
+pm_548296,polymarket,science_tech,Will Tesla launch a driverless Robotaxi service before July?,2025-05-29T19:59:35Z,2025-07-05T00:27:12Z,2025-06-28T00:27:12Z,0.08,0,11890598.37
+pm_548325,polymarket,politics,Will Russia capture Yunakivka before July?,2025-05-29T21:36:07Z,2025-07-01T07:19:15Z,2025-06-24T07:19:15Z,0.25,0,368993.23
+pm_554584,polymarket,other,Will Russia capture Yablunivka before August?,2025-06-20T23:21:39Z,2025-07-25T01:18:12Z,2025-07-18T01:18:12Z,0.435,1,285963.56
+pm_555384,polymarket,politics,Will Russia capture Udachne before August?,2025-06-24T15:49:16Z,2025-08-01T06:19:38Z,2025-07-25T06:19:38Z,0.145,0,175383.85
+pm_555459,polymarket,politics,Yoon in jail before August?,2025-06-24T22:11:16Z,2025-07-10T02:22:15Z,2025-07-03T02:22:15Z,0.6,1,1268192.78
+pm_557849,polymarket,science_tech,Will OpenAI release an open source model before September?,2025-06-30T15:53:44Z,2025-08-05T19:47:37Z,2025-07-29T19:47:37Z,0.6975,1,256458.62
+pm_562704,polymarket,politics,Dan Bongino out as Deputy Director of the FBI by July 31?,2025-07-11T16:19:20Z,2025-08-01T06:17:36Z,2025-07-25T06:17:36Z,0.05,0,194823.88
+pm_566087,polymarket,weather,Earthquake 7.0 or above by July 31?,2025-07-21T18:18:41Z,2025-07-30T04:45:55Z,2025-07-23T04:45:55Z,0.24,1,180848.47
+pm_575171,polymarket,science_tech,Will Tesla launch a driverless Robotaxi service by October 31?,2025-08-12T16:00:48Z,2025-09-11T00:28:31Z,2025-09-04T00:28:31Z,0.23,1,6604477.87
+pm_578155,polymarket,science_tech,OpenAI browser by September 30?,2025-08-18T21:53:31Z,2025-10-01T06:02:03Z,2025-09-24T06:02:03Z,0.06,0,317013.03
+pm_580840,polymarket,politics,Will Trump impose more sanctions on Russia by September 30?,2025-08-25T13:53:15Z,2025-09-19T00:44:52Z,2025-09-12T00:44:52Z,0.29,1,8030505.61
+pm_586052,polymarket,culture,"""Demon Slayer"" grosses higher than ""The Conjuring"" opening weekend?",2025-09-02T16:08:08Z,2025-09-15T21:21:00Z,2025-09-08T21:21:00Z,0.08,0,613052.69
+pm_631492,polymarket,economics,100% tariff on China in effect by November 1?,2025-10-11T01:35:50Z,2025-11-02T06:33:57Z,2025-10-26T06:33:57Z,0.0555,0,1464605.05
+pm_642841,polymarket,crypto,Will Stable launch a token in 2025?,2025-10-21T18:33:33Z,2025-12-08T20:53:47Z,2025-12-01T20:53:47Z,0.905,1,8477043.9
+pm_658923,polymarket,crypto,Will MicroStrategy announce holding 650k+ BTC by November 30?,2025-10-31T22:45:26Z,2025-12-01T07:21:46Z,2025-11-24T07:21:46Z,0.085,0,2389013.24
+pm_667625,polymarket,sports,Will Trump win FIFA Peace Prize?,2025-11-06T13:56:04Z,2025-12-05T19:49:39Z,2025-11-28T19:49:39Z,0.939,1,652801.72
+pm_678296,polymarket,culture,Will the Gävle Goat burn in 2025?,2025-11-12T15:26:22Z,2026-01-01T01:10:35Z,2025-12-25T01:10:35Z,0.1,0,1894099.35
+pm_839968,polymarket,culture,Will Spotify's top song on Christmas be 'All I Want For Christmas Is You'?,2025-12-05T23:06:57Z,2025-12-25T20:59:03Z,2025-12-18T20:59:03Z,0.9195,1,1387397.59
+pm_939293,polymarket,crypto,Will Microstrategy announce a Bitcoin purchase December 16-22?,2025-12-15T05:30:00Z,2025-12-23T07:11:35Z,2025-12-16T07:11:35Z,0.805,0,495380.99
+pm_957019,polymarket,politics,US-Iran nuclear deal by June 30?,2025-12-17T20:59:21Z,2026-06-15T04:49:27Z,2026-06-08T04:49:27Z,0.215,1,11324069.04

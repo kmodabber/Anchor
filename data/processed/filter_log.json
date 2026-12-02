@@ -1,0 +1,300 @@
+{
+  "start": {
+    "polymarket": 504124,
+    "kalshi": 159072
+  },
+  "steps": [
+    {
+      "filter": "not_binary_yes_no",
+      "dropped": {
+        "polymarket": 307334,
+        "kalshi": 4260
+      },
+      "remaining": {
+        "polymarket": 196790,
+        "kalshi": 154812
+      }
+    },
+    {
+      "filter": "event_has_3plus_options",
+      "dropped": {
+        "polymarket": 195223,
+        "kalshi": 149892
+      },
+      "remaining": {
+        "polymarket": 1567,
+        "kalshi": 4920
+      }
+    },
+    {
+      "filter": "no_clean_resolution",
+      "dropped": {
+        "polymarket": 2
+      },
+      "remaining": {
+        "polymarket": 1565,
+        "kalshi": 4920
+      }
+    },
+    {
+      "filter": "missing_dates",
+      "dropped": {},
+      "remaining": {
+        "polymarket": 1565,
+        "kalshi": 4920
+      }
+    },
+    {
+      "filter": "created_before_cutoff",
+      "dropped": {
+        "polymarket": 3,
+        "kalshi": 266
+      },
+      "remaining": {
+        "polymarket": 1562,
+        "kalshi": 4654
+      }
+    },
+    {
+      "filter": "resolved_after_pull",
+      "dropped": {},
+      "remaining": {
+        "polymarket": 1562,
+        "kalshi": 4654
+      }
+    },
+    {
+      "filter": "open_too_short_for_snapshot",
+      "dropped": {
+        "polymarket": 393,
+        "kalshi": 3540
+      },
+      "remaining": {
+        "polymarket": 1169,
+        "kalshi": 1114
+      }
+    },
+    {
+      "filter": "below_volume_threshold",
+      "dropped": {
+        "polymarket": 6,
+        "kalshi": 521
+      },
+      "remaining": {
+        "polymarket": 1163,
+        "kalshi": 593
+      }
+    },
+    {
+      "filter": "not_sampled",
+      "dropped": {},
+      "remaining": {
+        "polymarket": 1163,
+        "kalshi": 593
+      }
+    },
+    {
+      "filter": "no_price_at_snapshot",
+      "dropped": {
+        "polymarket": 16,
+        "kalshi": 65
+      },
+      "remaining": {
+        "polymarket": 1147,
+        "kalshi": 528
+      }
+    },
+    {
+      "filter": "snapshot_price_out_of_range",
+      "dropped": {
+        "polymarket": 582,
+        "kalshi": 205
+      },
+      "remaining": {
+        "polymarket": 565,
+        "kalshi": 323
+      }
+    },
+    {
+      "filter": "price_threshold_question",
+      "dropped": {
+        "polymarket": 160,
+        "kalshi": 1
+      },
+      "remaining": {
+        "polymarket": 405,
+        "kalshi": 322
+      }
+    },
+    {
+      "filter": "vague_or_relative_date_question",
+      "dropped": {
+        "polymarket": 41,
+        "kalshi": 10
+      },
+      "remaining": {
+        "polymarket": 364,
+        "kalshi": 312
+      }
+    },
+    {
+      "filter": "manually_excluded",
+      "dropped": {
+        "polymarket": 3,
+        "kalshi": 1
+      },
+      "remaining": {
+        "polymarket": 361,
+        "kalshi": 311
+      }
+    },
+    {
+      "filter": "one_market_per_event",
+      "dropped": {
+        "kalshi": 70
+      },
+      "remaining": {
+        "polymarket": 361,
+        "kalshi": 241
+      }
+    },
+    {
+      "filter": "cross_platform_duplicate",
+      "dropped": {
+        "kalshi": 2
+      },
+      "remaining": {
+        "polymarket": 361,
+        "kalshi": 239
+      }
+    },
+    {
+      "filter": "topic_cap",
+      "dropped": {
+        "kalshi": 15,
+        "polymarket": 23
+      },
+      "remaining": {
+        "polymarket": 338,
+        "kalshi": 224
+      }
+    },
+    {
+      "filter": "linked_market",
+      "dropped": {},
+      "remaining": {
+        "polymarket": 338,
+        "kalshi": 224
+      }
+    },
+    {
+      "filter": "category_cap",
+      "dropped": {
+        "kalshi": 72,
+        "polymarket": 173
+      },
+      "remaining": {
+        "polymarket": 165,
+        "kalshi": 152
+      }
+    },
+    {
+      "filter": "downsampled_to_target",
+      "dropped": {
+        "kalshi": 2,
+        "polymarket": 15
+      },
+      "remaining": {
+        "polymarket": 150,
+        "kalshi": 150
+      }
+    }
+  ],
+  "final": {
+    "kalshi": 150,
+    "polymarket": 150
+  },
+  "pull_meta": {
+    "polymarket": {
+      "source": "polymarket",
+      "pull_time_utc": "2026-11-23T18:46:32Z",
+      "config_file": "/Users/evanthomas/Downloads/data/config_data.yaml",
+      "endpoints": {
+        "events": "https://gamma-api.polymarket.com/events",
+        "price_history": "https://clob.polymarket.com/prices-history"
+      },
+      "listing_params": {
+        "closed": true,
+        "start_date_min": "2025-01-01T00:00:00Z",
+        "end_date_max": "2026-11-23T18:46:32Z",
+        "volume_min": 5000,
+        "page_size": 100,
+        "order": "volume desc",
+        "window_days": 30,
+        "max_pages_per_window": 10
+      },
+      "events_listed": 23587,
+      "markets_listed": 504124,
+      "metadata_screen": {
+        "open_too_short_for_snapshot": 182,
+        "eligible": 1380,
+        "event_has_3plus_options": 195223,
+        "not_binary_yes_no": 307334,
+        "no_clean_resolution": 2,
+        "created_before_cutoff": 3
+      },
+      "eligible_events": 1380,
+      "sampled_events": 1380,
+      "price_requests": 1380,
+      "markets_with_price_history": 1379,
+      "api_calls": 1618
+    },
+    "kalshi": {
+      "source": "kalshi",
+      "pull_time_utc": "2026-11-23T18:55:55Z",
+      "config_file": "/Users/evanthomas/Downloads/data/config_data.yaml",
+      "historical_cutoff": {
+        "market_positions_last_updated_ts": "2026-09-24T00:00:00Z",
+        "market_settled_ts": "2026-09-24T00:00:00Z",
+        "orders_updated_ts": "2026-11-09T00:00:00Z",
+        "trades_created_ts": "2026-09-24T00:00:00Z"
+      },
+      "endpoints": {
+        "events": "https://api.elections.kalshi.com/trade-api/v2/events",
+        "historical_markets": "https://api.elections.kalshi.com/trade-api/v2/historical/markets",
+        "series": "https://api.elections.kalshi.com/trade-api/v2/series",
+        "candlesticks_live": "https://api.elections.kalshi.com/trade-api/v2/series/{series}/markets/{ticker}/candlesticks",
+        "candlesticks_historical": "https://api.elections.kalshi.com/trade-api/v2/historical/markets/{ticker}/candlesticks"
+      },
+      "listing_params": {
+        "status": "settled",
+        "with_nested_markets": true,
+        "min_close_ts": "2025-01-01T00:00:00Z",
+        "page_size": 200
+      },
+      "sampling": {
+        "mode": "series",
+        "series_eligible": 16239,
+        "series_scanned": 6000,
+        "max_events_per_series": 5,
+        "max_examined_per_series": 15
+      },
+      "events_listed": 70195,
+      "events_examined": 14513,
+      "historical_market_lookups": 8196,
+      "markets_examined": 159072,
+      "metadata_screen": {
+        "open_too_short_for_snapshot": 2684,
+        "event_has_3plus_options": 149892,
+        "created_before_cutoff": 266,
+        "eligible": 1217,
+        "not_binary_yes_no": 4260,
+        "below_volume_threshold": 753
+      },
+      "sampled_events": 898,
+      "price_requests": 1217,
+      "markets_with_price_history": 1066,
+      "api_calls": 17132
+    }
+  }
+}

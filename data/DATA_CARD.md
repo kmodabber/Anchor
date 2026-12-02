@@ -1,6 +1,6 @@
 # ANCHOR data card
 
-Generated 2026-11-23T20:35:20Z from `markets.csv` (SHA-256 `480bb8d3172dbe8c...`).
+Generated 2026-12-01T20:38:28Z from `markets.csv` (SHA-256 `480bb8d3172dbe8c...`).
 
 ## Sources and pull
 
@@ -50,6 +50,7 @@ Generated 2026-11-23T20:35:20Z from `markets.csv` (SHA-256 `480bb8d3172dbe8c...`
 | dropped: one_market_per_event | 70 | 0 |
 | dropped: cross_platform_duplicate | 2 | 0 |
 | dropped: topic_cap | 15 | 23 |
+| dropped: linked_market | 0 | 0 |
 | dropped: category_cap | 72 | 173 |
 | dropped: downsampled_to_target | 2 | 15 |
 | final dataset | 150 | 150 |
@@ -88,6 +89,26 @@ Generated 2026-11-23T20:35:20Z from `markets.csv` (SHA-256 `480bb8d3172dbe8c...`
 | sports | 22 | 52 | 74 |
 | weather | 2 | 4 | 6 |
 | total | 90 | 210 | 300 |
+
+## Same-event drops (applied after this pipeline)
+
+`scripts.drop_same_event` removes the 14 markets listed in `same_event_drops.csv`: markets about the same event as another market with a different deadline, window or threshold, or with a mutually exclusive outcome, plus questions that do not say which side YES means. Within each group the highest-volume market is kept. The experiments use the remaining 286 markets.
+
+| category | kalshi | polymarket | total |
+|---|---|---|---|
+| crypto | 1 | 30 | 31 |
+| culture | 27 | 16 | 43 |
+| economics | 15 | 34 | 49 |
+| other | 1 | 1 | 2 |
+| politics | 38 | 35 | 73 |
+| science_tech | 2 | 7 | 9 |
+| sports | 59 | 14 | 73 |
+| weather | 2 | 4 | 6 |
+| total | 145 | 141 | 286 |
+
+Split after the drops: 87 dev, 199 test.
+
+Politics share after the drops: 25.5%.
 
 ## Known limitations
 
