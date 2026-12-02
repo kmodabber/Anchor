@@ -108,7 +108,8 @@ def test_rehearsal_main_phase(tmp_path, clean_git):
     assert not (tmp_path / "manifests").exists()  # rehearsals leave no manifest
 
 
-def test_paraphrase_phase_waits_for_the_prompt(tmp_path, clean_git):
+def test_paraphrase_phase_waits_for_the_prompt(tmp_path, clean_git, monkeypatch):
+    monkeypatch.delitem(prompts.TEMPLATES, "paraphrase", raising=False)
     argv = ["--config", str(_tmp_config(tmp_path)), "run", "--phase", "paraphrase",
             "--machine", "aryan-4060", "--fixture", "--dry-run"]
     assert cli.main(argv) == 2
