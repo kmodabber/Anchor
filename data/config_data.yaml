@@ -41,7 +41,7 @@ pull:
     max_examined_per_series: 15       # series mode: look at most 15 events per series
     max_event_pages: 500              # events mode only: cap on GET /events paging
     # Series frequencies to skip while listing (hourly/daily markets can't have a 7-day snapshot anyway).
-    # Run smoke_test.py first: it prints the frequency values Kalshi actually uses.
+    # Run scripts/api_check.py first: it prints the frequency values Kalshi actually uses.
     exclude_series_frequencies: [hourly, daily, fifteen_min, "15min"]
     volume_floor_contracts: 5000
     max_events: 1200

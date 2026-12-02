@@ -4,7 +4,7 @@ shows the real field names, and prints the values you need to lock config settin
 
 Writes docs/api_smoke_test.json. Paste the summary into docs/api_access.md.
 
-Usage:  python scripts/smoke_test.py [--config config_data.yaml]
+Usage:  python scripts/api_check.py [--config config_data.yaml]
 """
 from __future__ import annotations
 
