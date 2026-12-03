@@ -1,0 +1,18 @@
+{
+  "subset": "test",
+  "primary": "cslope",
+  "n_boot": 2000,
+  "boot_seed": 3346,
+  "min_gap": 0.05,
+  "min_valid_run_frac": 0.5,
+  "practical_margin": 0.1,
+  "copy_tolerance": 0.005,
+  "runs_per_variant": {
+    "original": 5,
+    "paraphrase": 3
+  },
+  "single_blind_run": [],
+  "n_markets_in_subset": 199,
+  "generated": "2026-12-03 00:01 UTC",
+  "data_checks": []
+}
