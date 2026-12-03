@@ -1,6 +1,6 @@
 # ANCHOR evaluation protocol
 
-CS3346A Group 16. Owner: Aryan Bhasin. Status: **draft for team sign-off**.
+CS3346A Group 16. Owner: Aryan Bhasin. Status: **frozen 2026-12-02**.
 
 This document fixes how every reported number is computed. It must be agreed and frozen before any test-set results are looked at. After freezing, any change is logged in section 11 with the date and reason, and results computed before the change are kept.
 
@@ -138,4 +138,4 @@ This table was made under the rule used before 2026-12-01, where "discriminating
 | 2026-11-22 | Markets need at least half of their runs parsed in each condition | Avoids forecasts resting on one run |
 | 2026-11-27 | Evaluation reads the pipeline's JSONL files directly (input format only; metrics unchanged) | The pipeline writes JSONL, not `responses.csv`; reading it directly avoids a hand conversion step |
 | 2026-12-01 | Added after reviewing dev results and before any test-set evaluation: 0.10 minimum meaningful difference (three-way rule), beat-the-parrot accuracy condition, exact-copy rate, outlier table. Robustness compares the full verdict, including the beat-the-parrot condition, instead of the sign of the gap, and is "undetermined" when either wording is inconclusive or has no complete markets. The ±0.10 band appears only on the gap chart, not on the model-comparison chart; model comparisons are still clear when the interval excludes 0. | The dev run showed a near-total copier would have met the old 'reasoning' criteria. Two inconclusive results are not evidence of robustness, and a "Reasoning" verdict is robust only if its accuracy condition also holds. The 0.10 margin applies to one model's gap, not to the difference between two models. |
-| | *Protocol frozen (date, team sign-off)* | |
+| 2026-12-02 | **Protocol frozen** | Agreed by the whole team in the Dec 2 meeting, before any test-set scoring. |
