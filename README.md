@@ -17,6 +17,7 @@ Team: Talha Chaudhry, Nima Abbasi, Evan Thomas, Aryan Bhasin, Kamyar Modabber.
 | `pipeline/` | prompts, Ollama calls, output parser, decoy generator | Nima, Kamyar |
 | `eval/` | Brier, anchoring coefficient, parrot baseline, bootstrap | Aryan |
 | `results/` | raw responses, tables, figures | Aryan, Kamyar |
+| `dashboard/` | Streamlit dashboard that shows the results | Kamyar |
 | `report/` | IEEE LaTeX source | Talha |
 | `scripts/` | command-line entry points | all |
 | `docs/` | contributions log, meeting notes, method notes | Kamyar, Nima |
@@ -31,12 +32,12 @@ pip install -r requirements.txt
 pytest -q                        # should pass before any run
 ```
 
-Install [Ollama](https://ollama.com) and pull the models for your machine
-(full steps in `SETUP.md`):
+Install [Ollama](https://ollama.com) and pull the models (full steps in `SETUP.md`).
+This is only needed to run the models, not to score results or open the dashboard:
 
 ```bash
-ollama pull llama3.2:3b && ollama pull llama3.1:8b     # Aryan's RTX 4060
-ollama pull qwen2.5:3b  && ollama pull qwen2.5:7b      # Talha's RTX 5070
+ollama pull llama3.2:3b && ollama pull llama3.1:8b
+ollama pull qwen2.5:3b  && ollama pull qwen2.5:7b
 python -m scripts.check_ollama                         # version + digests; copy them below
 ```
 
@@ -54,13 +55,38 @@ python -m eval.evaluate --markets data/markets.csv --decoys data/decoys.csv \
 # final, once prompts are frozen: --subset test --out results/eval_test (details: eval/README.md, PROTOCOL.md)
 ```
 
+### Dashboard
+
+Shows the scored results in your browser. It needs no Ollama or models, because the
+final results are already in `results/eval_test/`.
+
+```bash
+git checkout main
+git pull
+python -m pip install -r dashboard/requirements.txt
+python -m streamlit run dashboard/app.py
+```
+
+- If your browser doesn't open, go to http://localhost:8501.
+- If it asks for an email, press Enter. Press Ctrl+C in the terminal to stop it.
+- Pick which results to see in the menu on the left. "Final (test markets)" is the reported set.
+- If `python` isn't found, use `python3` (Mac) or `py` (Windows).
+- If the install fails, try Python 3.13.
+- Streamlit may create local `.agents` and similar tool folders. Don't commit them.
+
 ### Experiment runs (week 11)
+
+All four models' main and paraphrase runs were done on **Talha's RTX 5070**. The
+`--machine` names below only choose which models to run: `talha-5070` runs Qwen
+and `aryan-4060` runs Llama. The config was fixed before the runs moved to one
+computer, so the old name stayed. The manifests record the real graphics card.
 
 ```bash
 python -m pipeline.cli run --phase main --machine talha-5070 --fixture --dry-run  # rehearsal first
-python -m pipeline.cli run --phase main --machine talha-5070       # Qwen on Talha's RTX 5070
-python -m pipeline.cli run --phase main --machine aryan-4060       # Llama on Aryan's RTX 4060
-python -m pipeline.cli run --phase paraphrase --machine talha-5070 # test set, paraphrased prompt
+python -m pipeline.cli run --phase main --machine talha-5070       # Qwen
+python -m pipeline.cli run --phase main --machine aryan-4060       # Llama
+python -m pipeline.cli run --phase paraphrase --machine talha-5070 # Qwen, test set, reworded prompt
+python -m pipeline.cli run --phase paraphrase --machine aryan-4060 # Llama, test set, reworded prompt
 ```
 
 | Phase | Markets | Runs | Prompt |
@@ -86,7 +112,7 @@ Run-day steps on each machine:
 
 ## Reproducibility record
 
-Fill in before the main run. Both machines must match on everything except hardware.
+All main and paraphrase runs used the same computer.
 
 | Item | Value |
 |---|---|
@@ -95,7 +121,7 @@ Fill in before the main run. Both machines must match on everything except hardw
 | Python version | 3.15.0 |
 | Data pull date | |
 | Model digests | llama3.2:3b `…`, llama3.1:8b `…`, qwen2.5:3b `…`, qwen2.5:7b `…` |
-| Hardware | Aryan: RTX 4060 8 GB; Talha: RTX 5070 12 GB |
+| Hardware | Talha's PC: NVIDIA RTX 5070 12 GB, Windows 11 (all main and paraphrase runs) |
 | Seeds | see `config/config.yaml` |
 
 ## Rules
