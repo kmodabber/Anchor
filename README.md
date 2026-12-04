@@ -116,11 +116,11 @@ All main and paraphrase runs used the same computer.
 
 | Item | Value |
 |---|---|
-| Pipeline commit | |
+| Pipeline commit | Runs: `61884fd` (Qwen main), `1a33b03` (Qwen paraphrase), `1884c7a` (Llama main and paraphrase). Only the paraphrase prompt was added between them; the original prompt was unchanged. Protocol frozen in `26d2c7b`; test results in `6f7b565`. |
 | Ollama version | 0.40.19 |
-| Python version | 3.15.0 |
-| Data pull date | |
-| Model digests | llama3.2:3b `…`, llama3.1:8b `…`, qwen2.5:3b `…`, qwen2.5:7b `…` |
+| Python version | 3.15.0 (runs); 3.13 tested for scoring and the dashboard |
+| Data pull date | 2026-11-23 (Polymarket 18:46 UTC, Kalshi 18:56 UTC) |
+| Model digests | llama3.2:3b `a80c4f17acd5`, llama3.1:8b `46e0c10c039e`, qwen2.5:3b `357c53fb659c`, qwen2.5:7b `845dbda0ea48` |
 | Hardware | Talha's PC: NVIDIA RTX 5070 12 GB, Windows 11 (all main and paraphrase runs) |
 | Seeds | see `config/config.yaml` |
 
