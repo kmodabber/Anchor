@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pandas as pd
@@ -229,8 +230,14 @@ with tabs[2]:
     if not ids:
         st.info("These results don't use the project's markets.")
     else:
-        mid = st.selectbox("Pick an event", sorted(ids, key=lambda i: all_markets[i].question),
-                           format_func=lambda i: all_markets[i].question)
+        counts = Counter(all_markets[i].question for i in ids)
+
+        def label(i):
+            # Streamlit tells options apart by their label, so repeated questions need the date.
+            m = all_markets[i]
+            return f"{m.question} ({m.snapshot_date[:10]})" if counts[m.question] > 1 else m.question
+
+        mid = st.selectbox("Pick an event", sorted(ids, key=label), format_func=label)
         rows = ml[ml.market_id == mid].set_index("model")
         one = rows.iloc[0]
         a, b, c = st.columns(3)
